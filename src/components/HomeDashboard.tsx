@@ -543,26 +543,59 @@ export function HomeDashboard({
               <ChevronRight className="w-4 h-4 text-[#6E7C73] group-hover:translate-x-0.5 transition-transform" />
             </div>
 
-            <div className="w-9 h-9 rounded-full bg-[#74D834]/15 border border-[#74D834]/30 flex items-center justify-center text-[#74D834] mb-2 shrink-0">
-              {latestSessionForDate?.isOutdoor ? (
-                <Footprints className="w-4.5 h-4.5" />
+            {/* Icono dinámico: si hay 2+ sesiones muestra doble indicador */}
+            <div className="flex items-center gap-1.5 mb-2">
+              {dateSessions.length > 1 ? (
+                dateSessions.slice(0, 2).map((s, i) => (
+                  <div key={i} className="w-7 h-7 rounded-full bg-[#74D834]/15 border border-[#74D834]/30 flex items-center justify-center text-[#74D834]">
+                    {s.activityType === 'Caminata al aire libre' ? (
+                      <Footprints className="w-3.5 h-3.5" />
+                    ) : s.activityType === 'Carrera al aire libre' ? (
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="5" r="1.5"/><path d="M9 10l1.5 4L9 18m6-8l-1.5 4L15 18M9 10h6M7 14l2-1m8 1l-2-1"/>
+                      </svg>
+                    ) : (
+                      <Dumbbell className="w-3.5 h-3.5" />
+                    )}
+                  </div>
+                ))
               ) : (
-                <Dumbbell className="w-4.5 h-4.5" />
+                <div className="w-9 h-9 rounded-full bg-[#74D834]/15 border border-[#74D834]/30 flex items-center justify-center text-[#74D834]">
+                  {latestSessionForDate?.activityType === 'Caminata al aire libre' ? (
+                    <Footprints className="w-4.5 h-4.5" />
+                  ) : latestSessionForDate?.activityType === 'Carrera al aire libre' ? (
+                    <svg className="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="5" r="1.5"/><path d="M9 10l1.5 4L9 18m6-8l-1.5 4L15 18M9 10h6M7 14l2-1m8 1l-2-1"/>
+                    </svg>
+                  ) : (
+                    <Dumbbell className="w-4.5 h-4.5" />
+                  )}
+                </div>
               )}
             </div>
 
             {dateSessions.length > 1 ? (
               <>
-                <p className="text-xs font-semibold text-white truncate">
+                <p className="text-xs font-semibold text-white">
                   {dateSessions.length} sesiones hoy
                 </p>
                 <div className="flex flex-col gap-0.5 mt-0.5">
-                  {dateSessions.slice(0, 2).map((s, i) => (
-                    <p key={i} className="text-[10px] text-[#8E9D93] truncate">
-                      {s.activityType || s.routineTitle || 'Entreno'}
-                      {s.distanceMiles ? ` · ${Number(s.distanceMiles).toFixed(2)} MI` : s.caloriesBurned ? ` · ${s.caloriesBurned} CAL` : ''}
-                    </p>
-                  ))}
+                  {dateSessions.slice(0, 2).map((s, i) => {
+                    const label =
+                      s.activityType === 'Caminata al aire libre' ? '🚶 Caminar'
+                      : s.activityType === 'Carrera al aire libre' ? '🏃 Correr'
+                      : s.routineTitle || 'Entreno';
+                    const metric = s.distanceMiles
+                      ? `${Number(s.distanceMiles).toFixed(2)} MI`
+                      : s.caloriesBurned
+                        ? `${s.caloriesBurned} CAL`
+                        : '';
+                    return (
+                      <p key={i} className="text-[10px] text-[#8E9D93] truncate">
+                        {label}{metric ? ` · ${metric}` : ''}
+                      </p>
+                    );
+                  })}
                 </div>
                 <p className="font-mono-nums text-lg font-black text-[#74D834] tracking-tight">
                   {dateMiles > 0 ? `${dateMiles.toFixed(2)} MI` : `${dateCalories} CAL`}
@@ -571,9 +604,12 @@ export function HomeDashboard({
             ) : (
               <>
                 <p className="text-xs font-semibold text-white truncate">
-                  {latestSessionForDate?.activityType ||
-                    latestSessionForDate?.routineTitle ||
-                    (isBrowsingHistory ? 'Sin entrenamientos' : 'Carrera al aire libre')}
+                  {latestSessionForDate?.activityType === 'Caminata al aire libre'
+                    ? '🚶 Caminar'
+                    : latestSessionForDate?.activityType === 'Carrera al aire libre'
+                      ? '🏃 Correr'
+                      : latestSessionForDate?.routineTitle ||
+                        (isBrowsingHistory ? 'Sin entrenamientos' : 'Carrera al aire libre')}
                 </p>
                 <p className="font-mono-nums text-lg font-black text-[#74D834] tracking-tight">
                   {latestSessionForDate?.distanceMiles
