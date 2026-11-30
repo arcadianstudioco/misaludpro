@@ -47,6 +47,7 @@ interface RoutinesViewProps {
   onToggleMyRoutine: (routineId: string) => void;
   onOpenKegelGuide: () => void;
   onExportPdf?: () => string | null;
+  onLaunchSquatCamera?: () => void;
 }
 
 export function RoutinesView({
@@ -59,6 +60,7 @@ export function RoutinesView({
   onToggleMyRoutine,
   onOpenKegelGuide,
   onExportPdf,
+  onLaunchSquatCamera,
 }: RoutinesViewProps) {
   const [activeTab, setActiveTab] = useState<'my' | 'explore'>('my');
   const [selectedRoutine, setSelectedRoutine] = useState<WorkoutRoutine | null>(null);
@@ -279,6 +281,29 @@ export function RoutinesView({
             <span>Caminar</span>
           </button>
         </div>
+      </div>
+
+      {/* Sentadillas IA Card */}
+      <div className="rounded-[24px] bg-[#131A16] border border-white/8 p-4 overflow-hidden relative">
+        <div className="absolute -top-6 -right-6 w-24 h-24 bg-[#FACC15]/10 rounded-full blur-2xl pointer-events-none" />
+        <div className="flex items-center gap-3 mb-4 relative">
+          <div className="w-11 h-11 rounded-2xl bg-[#FACC15]/15 border border-[#FACC15]/30 flex items-center justify-center text-[#FACC15] shrink-0">
+            <Sparkles className="w-5 h-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-sm font-extrabold text-white">Sentadillas con IA 🦵</h2>
+            <p className="text-[11px] text-[#8E9D93]">Conteo automático · cámara 100% privada</p>
+          </div>
+          <span className="px-2.5 py-1 rounded-full bg-[#FACC15]/15 text-[#FACC15] text-[9px] font-extrabold uppercase tracking-wider shrink-0">IA</span>
+        </div>
+        <button
+          type="button"
+          onClick={onLaunchSquatCamera}
+          className="w-full min-h-[48px] px-3.5 rounded-2xl bg-[#FACC15] text-[#1a1500] font-display font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#FCD34D] apple-press shadow-lg shadow-[#FACC15]/25"
+        >
+          <Play className="w-3.5 h-3.5 fill-current" />
+          <span>Iniciar Sentadillas</span>
+        </button>
       </div>
 
       {/* Featured Apple Hero Routine Card */}

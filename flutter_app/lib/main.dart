@@ -148,6 +148,10 @@ class _MiSaludProWebViewState extends State<MiSaludProWebView>
           onWebResourceError: (error) {
             debugPrint('WebResourceError: \${error.description}');
           },
+          onPermissionRequest: (WebViewPermissionRequest request) {
+            // Grant camera for MediaPipe Pose Landmarker in WebView (Android)
+            request.grant(request.types.toList());
+          },
         ),
       );
 
@@ -305,3 +309,4 @@ class _MiSaludProWebViewState extends State<MiSaludProWebView>
     );
   }
 }
+

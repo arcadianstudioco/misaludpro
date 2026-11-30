@@ -587,12 +587,15 @@ export function HomeDashboard({
                     const label =
                       s.activityType === 'Caminata al aire libre' ? '🚶 Caminar'
                       : s.activityType === 'Carrera al aire libre' ? '🏃 Correr'
+                      : s.routineId === 'squat-camera' ? '🦵 Sentadillas'
                       : s.routineTitle || 'Entreno';
                     const metric = s.distanceMiles
                       ? `${Number(s.distanceMiles).toFixed(2)} MI`
-                      : s.caloriesBurned
-                        ? `${s.caloriesBurned} CAL`
-                        : '';
+                      : s.routineId === 'squat-camera' && s.squatReps
+                        ? `${s.squatReps.length} reps · ${s.caloriesBurned} CAL (est.)`
+                        : s.caloriesBurned
+                          ? `${s.caloriesBurned} CAL`
+                          : '';
                     return (
                       <p key={i} className="text-[10px] text-[#8E9D93] truncate">
                         {label}{metric ? ` · ${metric}` : ''}
@@ -611,16 +614,20 @@ export function HomeDashboard({
                     ? '🚶 Caminar'
                     : latestSessionForDate?.activityType === 'Carrera al aire libre'
                       ? '🏃 Correr'
-                      : latestSessionForDate?.routineTitle || 'Sin entrenamientos'}
+                      : latestSessionForDate?.routineId === 'squat-camera'
+                        ? '🦵 Sentadillas IA'
+                        : latestSessionForDate?.routineTitle || 'Sin entrenamientos'}
                 </p>
                 <p className="font-mono-nums text-lg font-black text-[#74D834] tracking-tight">
                   {latestSessionForDate?.distanceMiles
                     ? `${latestSessionForDate.distanceMiles.toFixed(2)} MI`
-                    : latestSessionForDate?.caloriesBurned
-                      ? `${latestSessionForDate.caloriesBurned} CAL`
-                      : dateSessions.length > 0
-                        ? `${dateSessions.length} sesión(es)`
-                        : '0 sesiones'}
+                    : latestSessionForDate?.routineId === 'squat-camera' && latestSessionForDate?.squatReps
+                      ? `${latestSessionForDate.squatReps.length} REPS`
+                      : latestSessionForDate?.caloriesBurned
+                        ? `${latestSessionForDate.caloriesBurned} CAL`
+                        : dateSessions.length > 0
+                          ? `${dateSessions.length} sesión(es)`
+                          : '0 sesiones'}
                 </p>
               </>
             )}

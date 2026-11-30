@@ -95,6 +95,19 @@ export interface WorkoutRoutine {
   exercises: ExerciseStep[];
 }
 
+// ── Sentadillas con Cámara ────────────────────────────────────────────────────
+
+export interface SquatRepData {
+  repIndex: number;           // 1-based
+  timestamp: string;          // ISO
+  minKneeAngleDeg: number;    // profundidad real alcanzada
+  descentDurationMs: number;
+  ascentDurationMs: number;
+  formScore: number;          // 0-100 (penalización rodillas + torso)
+  kneesCaving: boolean;
+  torsoLeanDeg: number;
+}
+
 export interface WorkoutSessionLog {
   id: string;
   routineId: string;
@@ -112,6 +125,14 @@ export interface WorkoutSessionLog {
   dateTimeLabel?: string;
   deviceLabel?: string;
   routePoints?: GpsRoutePoint[];
+  // Sentadillas con IA
+  squatReps?: SquatRepData[];
+  targetReps?: number;
+  targetSets?: number;
+  completedSets?: number;
+  avgMinKneeAngle?: number;
+  caloriesMethod?: 'estimated' | 'sensor';
+  metValue?: number;
 }
 
 export type MealSlot = 'Desayuno' | 'Almuerzo' | 'Cena' | 'Snack';

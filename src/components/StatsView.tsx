@@ -264,6 +264,44 @@ export function StatsView({
     ];
   }, [workoutSessions]);
 
+  const squatStats = useMemo(() => {
+    const squatSessions = workoutSessions.filter(
+      (s) => s.routineId === 'squat-camera' || (s.squatReps && s.squatReps.length > 0)
+    );
+    const allReps = squatSessions.flatMap((s) => s.squatReps || []);
+    const totalReps = allReps.length;
+    const avgDepth =
+      totalReps > 0
+        ? Math.round(allReps.reduce((acc, r) => acc + r.minKneeAngleDeg, 0) / totalReps)
+        : 0;
+    const avgForm =
+      totalReps > 0
+        ? Math.round(allReps.reduce((acc, r) => acc + r.formScore, 0) / totalReps)
+        : 0;
+
+    // Reps por día en el rango seleccionado
+    const dayCount = range === '7d' ? 7 : 30;
+    const dailyReps: { label: string; reps: number }[] = [];
+    for (let i = dayCount - 1; i >= 0; i--) {
+      const iso = daysAgoIso(i);
+      const repsForDay = squatSessions
+        .filter((s) => (s.completedAt || '').slice(0, 10) === iso)
+        .reduce((acc, s) => acc + (s.squatReps?.length || 0), 0);
+      dailyReps.push({
+        label: formatShortDate(iso),
+        reps: repsForDay,
+      });
+    }
+
+    return {
+      sessionCount: squatSessions.length,
+      totalReps,
+      avgDepth,
+      avgForm,
+      dailyReps,
+    };
+  }, [workoutSessions, range]);
+
   const handleRunAiDiagnosis = async () => {
     setAiLoading(true);
     setAiError(null);
@@ -542,6 +580,67 @@ export function StatsView({
             </BarChart>
           </ResponsiveContainer>
         </div>
+      </div>
+
+      {/* Sentadillas con IA — Reps por día y profundidad promedio */}
+      <div className="rounded-3xl bg-[#131A16] border border-white/8 p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="font-display text-sm font-bold text-white">Sentadillas con IA</h2>
+            <p className="text-[11px] text-[#8E9D93]">
+              Reps por día y profundidad promedio
+            </p>
+          </div>
+          <span className="text-[11px] font-semibold text-[#FACC15]">
+            {squatStats.totalReps} reps
+          </span>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-2xl bg-white/4 p-2.5 text-center">
+            <p className="text-[10px] text-[#8E9D93]">Total reps</p>
+            <p className="font-mono-nums text-base font-extrabold text-white">
+              {squatStats.totalReps}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-white/4 p-2.5 text-center">
+            <p className="text-[10px] text-[#8E9D93]">Prof. prom.</p>
+            <p className="font-mono-nums text-base font-extrabold text-[#74D834]">
+              {squatStats.totalReps > 0 ? `${squatStats.avgDepth}°` : 'sin datos'}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-white/4 p-2.5 text-center">
+            <p className="text-[10px] text-[#8E9D93]">Forma prom.</p>
+            <p className="font-mono-nums text-base font-extrabold text-[#3FC8FF]">
+              {squatStats.totalReps > 0 ? `${squatStats.avgForm}%` : 'sin datos'}
+            </p>
+          </div>
+        </div>
+
+        {squatStats.totalReps === 0 ? (
+          <p className="text-xs text-[#8E9D93] text-center py-4">
+            Sin datos de sentadillas aún. Inicia una sesión en Rutinas.
+          </p>
+        ) : (
+          <div className="h-36">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={squatStats.dailyReps}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                <XAxis dataKey="label" stroke="#6E7C73" fontSize={10} />
+                <YAxis stroke="#6E7C73" fontSize={10} allowDecimals={false} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#131A16',
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    borderRadius: '12px',
+                    fontSize: '11px',
+                  }}
+                />
+                <Bar dataKey="reps" name="Reps" fill="#FACC15" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
       </div>
 
       {/* Premios y Logros (Apple Fitness style) */}

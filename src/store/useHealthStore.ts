@@ -879,6 +879,7 @@ export function useHealthStore() {
       extra?: Partial<WorkoutSessionLog>
     ) => {
       const sessionDate = extra?.completedAt || today;
+      const habitDate = sessionDate.slice(0, 10);
       const newSession: WorkoutSessionLog = {
         id: `ws-${Date.now()}`,
         routineId,
@@ -890,8 +891,8 @@ export function useHealthStore() {
       };
       setState((prev) => {
         if (!prev) return prev;
-        const current = prev.habitsByDate[sessionDate] || {
-          date: sessionDate,
+        const current = prev.habitsByDate[habitDate] || {
+          date: habitDate,
           workoutDone: false,
           healthyEatingDone: false,
           waterLiters: 0,
@@ -903,7 +904,7 @@ export function useHealthStore() {
           workoutSessions: [newSession, ...prev.workoutSessions],
           habitsByDate: {
             ...prev.habitsByDate,
-            [sessionDate]: {
+            [habitDate]: {
               ...current,
               workoutDone: true,
               kegelDone: routineId.includes('kegel') ? true : current.kegelDone,

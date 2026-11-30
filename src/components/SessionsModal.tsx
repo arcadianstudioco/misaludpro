@@ -386,9 +386,12 @@ export function SessionsModal({
                   {group.items.map((s) => {
                     const kind = classifySession(s);
                     const hasMiles = typeof s.distanceMiles === 'number' && s.distanceMiles > 0;
+                    const isSquat = s.routineId === 'squat-camera';
                     const primaryMetric = hasMiles
                       ? `${s.distanceMiles!.toFixed(2)} MI`
-                      : `${Math.round(s.durationSec / 60)} MIN · ${s.caloriesBurned} CAL`;
+                      : isSquat
+                        ? `${s.squatReps?.length ?? 0} REPS · ${s.caloriesBurned} CAL (est.)`
+                        : `${Math.round(s.durationSec / 60)} MIN · ${s.caloriesBurned} CAL`;
 
                     const isSwiped = swipedId === s.id;
 

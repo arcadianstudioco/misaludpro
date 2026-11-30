@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useHealthStore } from './store/useHealthStore';
-import { OutdoorActivityType, TabId } from './types/health';
+import { OutdoorActivityType, TabId, WorkoutSessionLog } from './types/health';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { HomeDashboard } from './components/HomeDashboard';
 import { SyncStatusIndicator } from './components/SyncStatusIndicator';
@@ -44,6 +44,9 @@ const PdfExportModal = lazy(() =>
 );
 const AchievementsView = lazy(() =>
   import('./components/AchievementsView').then((m) => ({ default: m.AchievementsView }))
+);
+const SquatTracker = lazy(() =>
+  import('./components/SquatTracker').then((m) => ({ default: m.SquatTracker }))
 );
 import {
   Achievement,
@@ -122,6 +125,7 @@ export default function App() {
     useState<OutdoorActivityType | null>(null);
   const [activeReminderToast, setActiveReminderToast] = useState<string | null>(null);
   const [pdfModalResult, setPdfModalResult] = useState<GeneratedPdfResult | null>(null);
+  const [showSquatTracker, setShowSquatTracker] = useState(false);
   const firedRemindersRef = useRef<Set<string>>(new Set());
   const { theme, setTheme } = useTheme();
 
@@ -496,8 +500,37 @@ export default function App() {
               onToggleMyRoutine={toggleRoutineInMyList}
               onOpenKegelGuide={() => setShowHealthSubView(true)}
               onExportPdf={handleExportPlanPdf}
+              onLaunchSquatCamera={() => setShowSquatTracker(true)}
             />
           </div>
+        )}
+
+        {/* Sentadillas con Cámara — full-screen overlay */}
+        {showSquatTracker && (
+          <Suspense fallback={null}>
+            <SquatTracker
+              profile={state.profile}
+              userWeightKg={currentWeightKg}
+              onFinish={(session) => {
+                const { squatReps, ...rest } = session as typeof session & { squatReps?: unknown };
+                completeWorkoutSession(
+                  session.routineId,
+                  session.routineTitle,
+                  session.durationSec,
+                  session.caloriesBurned,
+                  {
+                    ...rest,
+                    squatReps: squatReps as WorkoutSessionLog['squatReps'],
+                    caloriesMethod: 'estimated',
+                    metValue: 5.0,
+                  }
+                );
+                setShowSquatTracker(false);
+                setActiveTab('inicio');
+              }}
+              onBack={() => setShowSquatTracker(false)}
+            />
+          </Suspense>
         )}
 
         {activeTab === 'nutricion' && (

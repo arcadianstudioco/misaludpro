@@ -199,6 +199,22 @@ export function LegalDocumentsModal({
                   operaciones autenticadas.
                 </p>
               </section>
+
+              <section className="space-y-1">
+                <h4 className="font-display font-bold text-white text-[13px]">
+                  5. Uso de Cámara — Sentadillas con IA
+                </h4>
+                <p>
+                  La función <strong>"Sentadillas con Cámara"</strong> utiliza la cámara de tu
+                  dispositivo <strong>exclusivamente en tiempo real y de forma local</strong>. El
+                  video y los fotogramas procesados <strong>nunca se envían a ningún servidor</strong>
+                  —ni a Mi Salud Pro ni a terceros— y no se almacenan en el dispositivo como archivo
+                  de video. Solo se guardan los datos numéricos resultantes del análisis (ángulo de
+                  rodilla, puntaje de forma, duración de cada repetición) junto con el resumen de
+                  sesión. Puedes revocar el permiso de cámara en cualquier momento desde la
+                  configuración de tu sistema operativo.
+                </p>
+              </section>
             </>
           )}
 
