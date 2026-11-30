@@ -93,6 +93,7 @@ function formatHeaderDate(iso: string, todayIso: string): string {
 export function HomeDashboard({
   profile,
   habits,
+  streaks,
   onUpdateHabit,
   onNavigateTab,
   onOpenHealthModule,
@@ -194,59 +195,61 @@ export function HomeDashboard({
 
     return {
       dateSessions: list,
-      dateCalories: cals > 0 ? cals : (selectedDate === todayDate && habits.workoutDone ? 462 : 0),
+      dateCalories: cals,
       calorieGoal: Math.max(300, targetCal),
-      dateSteps: steps > 0 ? steps : (selectedDate === todayDate && habits.workoutDone ? 10007 : 0),
-      dateMiles: miles > 0 ? miles : (selectedDate === todayDate && habits.workoutDone ? 4.52 : 0),
+      dateSteps: steps,
+      dateMiles: miles,
       latestSessionForDate: latest,
       stepBars: sBars,
       distanceBars: dBars,
     };
-  }, [workoutSessions, selectedDate, todayDate, profile, habits.workoutDone]);
+  }, [workoutSessions, selectedDate, profile]);
 
-  // Unlocked Awards
+  // Unlocked Awards (100% real data)
   const awards = useMemo(() => {
-    const hasOutdoor = workoutSessions.some(
+    const firstOutdoor = workoutSessions.find(
       (s) => s.isOutdoor && (s.distanceMiles ?? 0) > 0
     );
+    const firstAny = workoutSessions[0];
     const totalCount = workoutSessions.length;
     const maxMiles = Math.max(0, ...workoutSessions.map((s) => s.distanceMiles ?? 0));
+    const overallStreak = streaks?.overall?.days ?? 0;
 
     return [
       {
         id: 'first-run',
         title: 'Primera carrera',
-        date: latestSessionForDate?.completedAt
-          ? formatDateShort(latestSessionForDate.completedAt)
-          : '11/24/26',
+        date: firstOutdoor?.completedAt
+          ? formatDateShort(firstOutdoor.completedAt)
+          : 'Pendiente',
         desc: 'Registra una ruta con GPS activo',
-        unlocked: hasOutdoor || totalCount > 0,
+        unlocked: Boolean(firstOutdoor),
       },
       {
         id: 'first-workout',
         title: 'Primer entreno',
-        date: latestSessionForDate?.completedAt
-          ? formatDateShort(latestSessionForDate.completedAt)
-          : '11/20/26',
+        date: firstAny?.completedAt
+          ? formatDateShort(firstAny.completedAt)
+          : 'Pendiente',
         desc: 'Completa tu primer entrenamiento',
         unlocked: totalCount >= 1,
       },
       {
         id: 'distance-5k',
         title: 'Meta 5K (3.1 MI)',
-        date: 'Meta activa',
+        date: maxMiles >= 3.1 ? 'Completada' : 'Meta activa',
         desc: 'Supera 3.1 millas en una sesión',
         unlocked: maxMiles >= 3.1,
       },
       {
         id: 'streak-7',
         title: 'Racha 7 días',
-        date: 'Constancia',
+        date: overallStreak >= 7 ? `${overallStreak} días` : `${overallStreak}/7 días`,
         desc: '7 días de hábitos cumplidos',
-        unlocked: habits.workoutDone,
+        unlocked: overallStreak >= 7,
       },
     ];
-  }, [workoutSessions, latestSessionForDate, habits.workoutDone]);
+  }, [workoutSessions, streaks]);
 
   const featuredAward = awards.find((a) => a.unlocked) || awards[0];
 
@@ -608,8 +611,7 @@ export function HomeDashboard({
                     ? '🚶 Caminar'
                     : latestSessionForDate?.activityType === 'Carrera al aire libre'
                       ? '🏃 Correr'
-                      : latestSessionForDate?.routineTitle ||
-                        (isBrowsingHistory ? 'Sin entrenamientos' : 'Carrera al aire libre')}
+                      : latestSessionForDate?.routineTitle || 'Sin entrenamientos'}
                 </p>
                 <p className="font-mono-nums text-lg font-black text-[#74D834] tracking-tight">
                   {latestSessionForDate?.distanceMiles
@@ -618,7 +620,7 @@ export function HomeDashboard({
                       ? `${latestSessionForDate.caloriesBurned} CAL`
                       : dateSessions.length > 0
                         ? `${dateSessions.length} sesión(es)`
-                        : '1.28 MI'}
+                        : '0 sesiones'}
                 </p>
               </>
             )}
@@ -627,7 +629,7 @@ export function HomeDashboard({
           <div className="flex items-center justify-between text-[11px] text-[#8E9D93] pt-1">
             <span>{formatDayOfWeek(selectedDate, todayDate)}</span>
             <span className="text-[10px] text-[#74D834] font-semibold">
-              {dateSessions.length > 0 ? `${dateSessions.length} ⬢` : '1 ⬢'}
+              {dateSessions.length > 0 ? `${dateSessions.length} ⬢` : '0 ⬢'}
             </span>
           </div>
         </button>

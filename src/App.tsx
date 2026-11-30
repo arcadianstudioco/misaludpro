@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   BarChart3,
   Bell,
@@ -20,18 +20,31 @@ import { useHealthStore } from './store/useHealthStore';
 import { OutdoorActivityType, TabId } from './types/health';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { HomeDashboard } from './components/HomeDashboard';
-import { RoutinesView } from './components/RoutinesView';
-import { NutritionView } from './components/NutritionView';
-import { StatsView } from './components/StatsView';
-import { HealthHabitsView } from './components/HealthHabitsView';
-import { ProfileView } from './components/ProfileView';
 import { SyncStatusIndicator } from './components/SyncStatusIndicator';
 import { exportHealthPlanPdf, GeneratedPdfResult } from './utils/pdfPlanExport';
-import { PdfExportModal } from './components/PdfExportModal';
-import {
-  AchievementDetailModal,
-  AchievementsView,
-} from './components/AchievementsView';
+import { AchievementDetailModal } from './components/AchievementsView';
+
+const RoutinesView = lazy(() =>
+  import('./components/RoutinesView').then((m) => ({ default: m.RoutinesView }))
+);
+const NutritionView = lazy(() =>
+  import('./components/NutritionView').then((m) => ({ default: m.NutritionView }))
+);
+const StatsView = lazy(() =>
+  import('./components/StatsView').then((m) => ({ default: m.StatsView }))
+);
+const HealthHabitsView = lazy(() =>
+  import('./components/HealthHabitsView').then((m) => ({ default: m.HealthHabitsView }))
+);
+const ProfileView = lazy(() =>
+  import('./components/ProfileView').then((m) => ({ default: m.ProfileView }))
+);
+const PdfExportModal = lazy(() =>
+  import('./components/PdfExportModal').then((m) => ({ default: m.PdfExportModal }))
+);
+const AchievementsView = lazy(() =>
+  import('./components/AchievementsView').then((m) => ({ default: m.AchievementsView }))
+);
 import {
   Achievement,
   computeAchievements,
@@ -593,7 +606,15 @@ export default function App() {
               : 'pt-[var(--safe-top)] pb-[max(1rem,var(--safe-bottom))]'
           }`}
         >
-          {renderMobileScreenContent()}
+          <Suspense
+            fallback={
+              <div className="min-h-full flex items-center justify-center py-16">
+                <div className="w-7 h-7 rounded-full border-2 border-[#74D834]/30 border-t-[#74D834] animate-spin" />
+              </div>
+            }
+          >
+            {renderMobileScreenContent()}
+          </Suspense>
         </main>
 
         {isAuthenticated && (
@@ -662,7 +683,15 @@ export default function App() {
                 isAuthenticated ? 'pb-20' : 'pb-4'
               }`}
             >
-              {renderMobileScreenContent()}
+              <Suspense
+            fallback={
+              <div className="min-h-full flex items-center justify-center py-16">
+                <div className="w-7 h-7 rounded-full border-2 border-[#74D834]/30 border-t-[#74D834] animate-spin" />
+              </div>
+            }
+          >
+            {renderMobileScreenContent()}
+          </Suspense>
             </div>
 
             {/* Mobile Bottom 5-Tab Navigation Bar pinned inside Phone Frame */}
@@ -707,26 +736,28 @@ export default function App() {
       </div>
 
       {/* Unified Apple Glass PDF Modal with Share & Safe Download */}
-      {pdfModalResult && state && (
-        <PdfExportModal
-          result={pdfModalResult}
-          userName={state.profile.name}
-          onClose={() => setPdfModalResult(null)}
-        />
-      )}
+      <Suspense fallback={null}>
+        {pdfModalResult && state && (
+          <PdfExportModal
+            result={pdfModalResult}
+            userName={state.profile.name}
+            onClose={() => setPdfModalResult(null)}
+          />
+        )}
 
-      {/* Ventana de Premios y Logros */}
-      {showAchievementsView && state && (
-        <AchievementsView
-          profile={state.profile}
-          currentStreak={habitStreaks.overall.days}
-          sessions={state.workoutSessions}
-          habitsByDate={state.habitsByDate}
-          measurements={state.measurements}
-          meals={state.meals}
-          onClose={() => setShowAchievementsView(false)}
-        />
-      )}
+        {/* Ventana de Premios y Logros */}
+        {showAchievementsView && state && (
+          <AchievementsView
+            profile={state.profile}
+            currentStreak={habitStreaks.overall.days}
+            sessions={state.workoutSessions}
+            habitsByDate={state.habitsByDate}
+            measurements={state.measurements}
+            meals={state.meals}
+            onClose={() => setShowAchievementsView(false)}
+          />
+        )}
+      </Suspense>
 
       {/* Ventana celebratoria automática al cumplir un logro nuevo */}
       {celebratingAchievement && (
