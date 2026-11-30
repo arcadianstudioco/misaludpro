@@ -1,4 +1,4 @@
-package com.example.mi_salud_pro
+package com.arcadianstudio.misaludpro
 
 import io.flutter.embedding.android.FlutterActivity
 

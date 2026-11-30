@@ -140,7 +140,7 @@ export default function App() {
   useEffect(() => {
     if (!state) return;
     const all = computeAchievements({
-      currentStreak: habitStreaks.currentStreak,
+      currentStreak: habitStreaks.overall.days,
       sessions: state.workoutSessions,
       habitsByDate: state.habitsByDate,
       measurements: state.measurements,
@@ -164,7 +164,7 @@ export default function App() {
     } catch {
       localStorage.setItem(storageKey, JSON.stringify(unlockedIds));
     }
-  }, [state, habitStreaks.currentStreak]);
+  }, [state, habitStreaks.overall.days]);
 
   // Global left-edge swipe-right gesture (iOS-style back swipe everywhere)
   useEffect(() => {
@@ -560,7 +560,7 @@ export default function App() {
               onExportJson={exportAllDataJson}
               onSignOut={signOut}
               onDeleteAccount={() => void deleteAccountAndData()}
-              currentStreak={habitStreaks.currentStreak}
+              currentStreak={habitStreaks.overall.days}
               sessions={state.workoutSessions}
               habitsByDate={state.habitsByDate}
               measurements={state.measurements}
@@ -568,7 +568,7 @@ export default function App() {
               onOpenAchievements={() => setShowAchievementsView(true)}
               achievementsSummary={(() => {
                 const list = computeAchievements({
-                  currentStreak: habitStreaks.currentStreak,
+                  currentStreak: habitStreaks.overall.days,
                   sessions: state.workoutSessions,
                   habitsByDate: state.habitsByDate,
                   measurements: state.measurements,
@@ -726,7 +726,7 @@ export default function App() {
       {showAchievementsView && state && (
         <AchievementsView
           profile={state.profile}
-          currentStreak={habitStreaks.currentStreak}
+          currentStreak={habitStreaks.overall.days}
           sessions={state.workoutSessions}
           habitsByDate={state.habitsByDate}
           measurements={state.measurements}

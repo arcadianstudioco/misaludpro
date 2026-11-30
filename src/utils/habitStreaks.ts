@@ -132,11 +132,12 @@ export function computeAllHabitStreaks(
   const isSleep = (h: DailyHabits) => h.sleepHours >= 7;
   const isKegel = (h: DailyHabits) => Boolean(h.kegelDone);
 
-  // Un día cuenta para la racha general cuando se completan al menos 2 hábitos clave
+  // Un día cuenta para la racha general:
+  // - Si hizo workout (caminar, correr, rutina), ya es suficiente para mantener la racha activa.
+  // - Si no hubo workout, se requieren al menos 2 hábitos completados (nutrición, agua, sueño).
   const isOverallDay = (h: DailyHabits) => {
-    const doneCount = [isWorkout(h), isEating(h), isWater(h), isSleep(h)].filter(
-      Boolean
-    ).length;
+    if (isWorkout(h)) return true;
+    const doneCount = [isEating(h), isWater(h), isSleep(h)].filter(Boolean).length;
     return doneCount >= 2;
   };
 

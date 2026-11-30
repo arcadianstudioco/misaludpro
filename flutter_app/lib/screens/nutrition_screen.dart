@@ -17,9 +17,11 @@ class _NutritionScreenState extends State<NutritionScreen> {
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
-    final avgTarget =
-        (controller.profile.calorieTargetMin + controller.profile.calorieTargetMax) / 2;
-    final pct = ((controller.totalCalories / avgTarget) * 100).round().clamp(0, 100);
+    final avgTarget = (controller.profile.calorieTargetMin +
+            controller.profile.calorieTargetMax) /
+        2;
+    final pct =
+        ((controller.totalCalories / avgTarget) * 100).round().clamp(0, 100);
 
     final filteredMeals = _selectedSlot == 'Todos'
         ? controller.meals
@@ -33,12 +35,17 @@ class _NutritionScreenState extends State<NutritionScreen> {
           children: [
             const Text(
               'Nutrición',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+              style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white),
             ),
             TextButton.icon(
               onPressed: () => _showShoppingDialog(context),
-              icon: const Icon(Icons.shopping_bag_outlined, color: AppColors.lime),
-              label: Text('Lista (${controller.shoppingList.where((i) => !i.checked).length})'),
+              icon: const Icon(Icons.shopping_bag_outlined,
+                  color: AppColors.lime),
+              label: Text(
+                  'Lista (${controller.shoppingList.where((i) => !i.checked).length})'),
             ),
           ],
         ),
@@ -66,14 +73,17 @@ class _NutritionScreenState extends State<NutritionScreen> {
                       children: [
                         const Text(
                           'Tu plan de hoy',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 6),
                         const Text('Calorías objetivo',
-                            style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                            style: TextStyle(
+                                fontSize: 12, color: AppColors.textSecondary)),
                         Text(
                           '${controller.profile.calorieTargetMin} – ${controller.profile.calorieTargetMax} kcal',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -89,7 +99,9 @@ class _NutritionScreenState extends State<NutritionScreen> {
                             backgroundColor: const Color(0xFF212B24),
                             color: AppColors.lime,
                           ),
-                          Text('$pct%', style: const TextStyle(fontWeight: FontWeight.bold)),
+                          Text('$pct%',
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold)),
                         ],
                       ),
                     ),
@@ -134,7 +146,8 @@ class _NutritionScreenState extends State<NutritionScreen> {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
-            children: ['Todos', 'Desayuno', 'Almuerzo', 'Cena', 'Snack'].map((slot) {
+            children:
+                ['Todos', 'Desayuno', 'Almuerzo', 'Cena', 'Snack'].map((slot) {
               final isSel = _selectedSlot == slot;
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -158,7 +171,8 @@ class _NutritionScreenState extends State<NutritionScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('Comidas (${filteredMeals.length})',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             FloatingActionButton.small(
               backgroundColor: AppColors.lime,
               foregroundColor: const Color(0xFF081007),
@@ -186,7 +200,9 @@ class _NutritionScreenState extends State<NutritionScreen> {
                 child: ListTile(
                   leading: IconButton(
                     icon: Icon(
-                      m.completed ? Icons.check_circle : Icons.radio_button_unchecked,
+                      m.completed
+                          ? Icons.check_circle
+                          : Icons.radio_button_unchecked,
                       color: m.completed ? AppColors.lime : Colors.white38,
                     ),
                     onPressed: () => controller.toggleMealCompleted(m.id),
@@ -195,7 +211,9 @@ class _NutritionScreenState extends State<NutritionScreen> {
                     m.name,
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      decoration: m.completed ? TextDecoration.none : TextDecoration.lineThrough,
+                      decoration: m.completed
+                          ? TextDecoration.none
+                          : TextDecoration.lineThrough,
                       color: m.completed ? Colors.white : Colors.white38,
                     ),
                   ),
@@ -208,10 +226,12 @@ class _NutritionScreenState extends State<NutritionScreen> {
                     children: [
                       Text(
                         '${m.calories} kcal',
-                        style: const TextStyle(color: AppColors.lime, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                            color: AppColors.lime, fontWeight: FontWeight.bold),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline, size: 18, color: Colors.redAccent),
+                        icon: const Icon(Icons.delete_outline,
+                            size: 18, color: Colors.redAccent),
                         onPressed: () => controller.deleteMeal(m.id),
                       ),
                     ],
@@ -250,7 +270,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
-                  value: slot,
+                  initialValue: slot,
                   decoration: const InputDecoration(labelText: 'Momento'),
                   items: ['Desayuno', 'Almuerzo', 'Cena', 'Snack']
                       .map((s) => DropdownMenuItem(value: s, child: Text(s)))
@@ -272,7 +292,8 @@ class _NutritionScreenState extends State<NutritionScreen> {
                       child: TextField(
                         controller: proCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Prot (g)'),
+                        decoration:
+                            const InputDecoration(labelText: 'Prot (g)'),
                         onChanged: (_) => setDlgState(updateCal),
                       ),
                     ),
@@ -281,7 +302,8 @@ class _NutritionScreenState extends State<NutritionScreen> {
                       child: TextField(
                         controller: carbsCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Carb (g)'),
+                        decoration:
+                            const InputDecoration(labelText: 'Carb (g)'),
                         onChanged: (_) => setDlgState(updateCal),
                       ),
                     ),
@@ -290,7 +312,8 @@ class _NutritionScreenState extends State<NutritionScreen> {
                       child: TextField(
                         controller: fatCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Grasa (g)'),
+                        decoration:
+                            const InputDecoration(labelText: 'Grasa (g)'),
                         onChanged: (_) => setDlgState(updateCal),
                       ),
                     ),
@@ -309,15 +332,21 @@ class _NutritionScreenState extends State<NutritionScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancelar')),
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.lime, foregroundColor: Colors.black),
+              style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.lime,
+                  foregroundColor: Colors.black),
               onPressed: () {
                 widget.controller.addMeal(
                   MealEntry(
                     id: DateTime.now().millisecondsSinceEpoch.toString(),
                     slot: slot,
-                    name: nameCtrl.text.trim().isEmpty ? 'Comida saludable' : nameCtrl.text.trim(),
+                    name: nameCtrl.text.trim().isEmpty
+                        ? 'Comida saludable'
+                        : nameCtrl.text.trim(),
                     calories: int.tryParse(calCtrl.text) ?? 400,
                     proteinG: int.tryParse(proCtrl.text) ?? 30,
                     carbsG: int.tryParse(carbsCtrl.text) ?? 45,
@@ -360,7 +389,8 @@ class _NutritionScreenState extends State<NutritionScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text('Lista de compras',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
                     IconButton(
                       icon: const Icon(Icons.close),
                       onPressed: () => Navigator.pop(ctx),
@@ -393,10 +423,13 @@ class _NutritionScreenState extends State<NutritionScreen> {
                     ),
                     const SizedBox(width: 8),
                     IconButton.filled(
-                      style: IconButton.styleFrom(backgroundColor: AppColors.lime, foregroundColor: Colors.black),
+                      style: IconButton.styleFrom(
+                          backgroundColor: AppColors.lime,
+                          foregroundColor: Colors.black),
                       onPressed: () {
                         if (nameCtrl.text.trim().isNotEmpty) {
-                          widget.controller.addShoppingItem(nameCtrl.text.trim(), qtyCtrl.text.trim());
+                          widget.controller.addShoppingItem(
+                              nameCtrl.text.trim(), qtyCtrl.text.trim());
                           nameCtrl.clear();
                           setSheetState(() {});
                         }
@@ -422,13 +455,16 @@ class _NutritionScreenState extends State<NutritionScreen> {
                         title: Text(
                           item.name,
                           style: TextStyle(
-                            decoration: item.checked ? TextDecoration.lineThrough : null,
+                            decoration: item.checked
+                                ? TextDecoration.lineThrough
+                                : null,
                             color: item.checked ? Colors.white38 : Colors.white,
                           ),
                         ),
                         subtitle: Text(item.quantity),
                         trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline, size: 18, color: Colors.white38),
+                          icon: const Icon(Icons.delete_outline,
+                              size: 18, color: Colors.white38),
                           onPressed: () {
                             widget.controller.deleteShoppingItem(item.id);
                             setSheetState(() {});
@@ -470,7 +506,8 @@ class _MacroBar extends StatelessWidget {
           children: [
             Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
             Text('$current / $target g',
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                style: const TextStyle(
+                    color: AppColors.textSecondary, fontSize: 12)),
           ],
         ),
         const SizedBox(height: 6),

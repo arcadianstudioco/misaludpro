@@ -551,20 +551,41 @@ export function HomeDashboard({
               )}
             </div>
 
-            <p className="text-xs font-semibold text-white truncate">
-              {latestSessionForDate?.activityType ||
-                latestSessionForDate?.routineTitle ||
-                (isBrowsingHistory ? 'Sin entrenamientos' : 'Carrera al aire libre')}
-            </p>
-            <p className="font-mono-nums text-lg font-black text-[#74D834] tracking-tight">
-              {latestSessionForDate?.distanceMiles
-                ? `${latestSessionForDate.distanceMiles.toFixed(2)} MI`
-                : latestSessionForDate?.caloriesBurned
-                  ? `${latestSessionForDate.caloriesBurned} CAL`
-                  : dateSessions.length > 0
-                    ? `${dateSessions.length} sesión(es)`
-                    : '1.28 MI'}
-            </p>
+            {dateSessions.length > 1 ? (
+              <>
+                <p className="text-xs font-semibold text-white truncate">
+                  {dateSessions.length} sesiones hoy
+                </p>
+                <div className="flex flex-col gap-0.5 mt-0.5">
+                  {dateSessions.slice(0, 2).map((s, i) => (
+                    <p key={i} className="text-[10px] text-[#8E9D93] truncate">
+                      {s.activityType || s.routineTitle || 'Entreno'}
+                      {s.distanceMiles ? ` · ${Number(s.distanceMiles).toFixed(2)} MI` : s.caloriesBurned ? ` · ${s.caloriesBurned} CAL` : ''}
+                    </p>
+                  ))}
+                </div>
+                <p className="font-mono-nums text-lg font-black text-[#74D834] tracking-tight">
+                  {dateMiles > 0 ? `${dateMiles.toFixed(2)} MI` : `${dateCalories} CAL`}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-xs font-semibold text-white truncate">
+                  {latestSessionForDate?.activityType ||
+                    latestSessionForDate?.routineTitle ||
+                    (isBrowsingHistory ? 'Sin entrenamientos' : 'Carrera al aire libre')}
+                </p>
+                <p className="font-mono-nums text-lg font-black text-[#74D834] tracking-tight">
+                  {latestSessionForDate?.distanceMiles
+                    ? `${latestSessionForDate.distanceMiles.toFixed(2)} MI`
+                    : latestSessionForDate?.caloriesBurned
+                      ? `${latestSessionForDate.caloriesBurned} CAL`
+                      : dateSessions.length > 0
+                        ? `${dateSessions.length} sesión(es)`
+                        : '1.28 MI'}
+                </p>
+              </>
+            )}
           </div>
 
           <div className="flex items-center justify-between text-[11px] text-[#8E9D93] pt-1">

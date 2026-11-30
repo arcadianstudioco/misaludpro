@@ -42,7 +42,8 @@ class MiSaludProWebView extends StatefulWidget {
   State<MiSaludProWebView> createState() => _MiSaludProWebViewState();
 }
 
-class _MiSaludProWebViewState extends State<MiSaludProWebView> {
+class _MiSaludProWebViewState extends State<MiSaludProWebView>
+    with WidgetsBindingObserver {
   static const _alarmChannel = MethodChannel('com.misaludpro/alarms');
   late final WebViewController _controller;
   HttpServer? _localServer;
@@ -118,6 +119,7 @@ class _MiSaludProWebViewState extends State<MiSaludProWebView> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFF0A0D0B))
@@ -232,8 +234,29 @@ class _MiSaludProWebViewState extends State<MiSaludProWebView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _localServer?.close(force: true);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _pageLoaded) {
+      // Al volver a la app desde background, refrescar la vista para evitar
+      // la pantalla negra/blanca que ocurre en iOS con WKWebView.
+      _injectSafeAreaInsets(force: true);
+      _controller.runJavaScript('''
+        (function() {
+          // Forzar repintado del body por si WKWebView quedó suspendido
+          document.body.style.display = 'none';
+          // eslint-disable-next-line no-unused-expressions
+          document.body.offsetHeight;
+          document.body.style.display = '';
+          // Notificar a la app React que debe refrescar si es necesario
+          window.dispatchEvent(new CustomEvent('app-resumed'));
+        })();
+      ''');
+    }
   }
 
   @override
