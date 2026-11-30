@@ -94,6 +94,10 @@ export function openNativeClockApp(): boolean {
   return postToFlutter({ action: 'openClock' });
 }
 
+export function playNativeAlarmSound(): boolean {
+  return postToFlutter({ action: 'playAlarmSound' });
+}
+
 export interface NativeWidgetSnapshot {
   stepsToday: number;
   milesToday: number;

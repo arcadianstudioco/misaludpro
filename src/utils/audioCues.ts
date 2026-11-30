@@ -18,6 +18,13 @@ function getAudioContext(): AudioContext | null {
   }
 }
 
+export function unlockAudioContext(): void {
+  const ctx = getAudioContext();
+  if (ctx && ctx.state === 'suspended') {
+    void ctx.resume();
+  }
+}
+
 export function playPhaseCue(
   kind: 'contract' | 'relax' | 'exercise' | 'rest' | 'complete',
   muted = false

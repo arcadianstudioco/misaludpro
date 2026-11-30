@@ -37,7 +37,8 @@ import {
   computeAchievements,
   computeUserLevel,
 } from './utils/achievements';
-import { syncNativeAlarms, syncNativeWidgets } from './utils/nativeAlarms';
+import { playNativeAlarmSound, syncNativeAlarms, syncNativeWidgets } from './utils/nativeAlarms';
+import { playPhaseCue, unlockAudioContext } from './utils/audioCues';
 import { estimateStepsFromSessions } from './components/SessionsModal';
 import { useTheme } from './hooks/useTheme';
 
@@ -207,26 +208,14 @@ export default function App() {
   useEffect(() => {
     if (!state || !state.isAuthenticated) return;
 
-    /** Play a short double-beep using Web Audio API */
+    const handleUnlock = () => unlockAudioContext();
+    window.addEventListener('touchstart', handleUnlock, { passive: true, once: true });
+    window.addEventListener('click', handleUnlock, { passive: true, once: true });
+
+    /** Play native iOS alert sound + unlocked Web Audio chime */
     const playReminderSound = () => {
-      try {
-        const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-        const beep = (startTime: number) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.frequency.value = 880;
-          gain.gain.setValueAtTime(0.6, startTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.18);
-          osc.start(startTime);
-          osc.stop(startTime + 0.18);
-        };
-        beep(ctx.currentTime);
-        beep(ctx.currentTime + 0.25);
-      } catch {
-        // Audio not available
-      }
+      playNativeAlarmSound();
+      playPhaseCue('complete', false);
     };
 
     const checkReminders = () => {
@@ -296,7 +285,11 @@ export default function App() {
 
     checkReminders();
     const intervalId = window.setInterval(checkReminders, 10000);
-    return () => window.clearInterval(intervalId);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('touchstart', handleUnlock);
+      window.removeEventListener('click', handleUnlock);
+    };
   }, [state, today]);
 
   // Keep native iOS UNUserNotificationCenter alarms synced with reminders

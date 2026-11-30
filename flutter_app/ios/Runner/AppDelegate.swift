@@ -3,6 +3,8 @@ import UIKit
 import UserNotifications
 import Security
 import WidgetKit
+import AVFoundation
+import AudioToolbox
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -11,6 +13,12 @@ import WidgetKit
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     UNUserNotificationCenter.current().delegate = self
+    do {
+      try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
+      try AVAudioSession.sharedInstance().setActive(true)
+    } catch {
+      debugPrint("AVAudioSession error: \(error)")
+    }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -37,37 +45,66 @@ import WidgetKit
           result(false)
           return
         }
-        let ids = alarms.compactMap { $0["id"] as? String }
-        center.removePendingNotificationRequests(withIdentifiers: ids)
+        let scheduleAll = {
+          let ids = alarms.compactMap { $0["id"] as? String }
+          center.removePendingNotificationRequests(withIdentifiers: ids)
 
-        for item in alarms {
-          guard
-            let id = item["id"] as? String,
-            let enabled = item["enabled"] as? Bool,
-            enabled,
-            let title = item["title"] as? String,
-            let body = item["body"] as? String,
-            let hour = item["hour"] as? Int,
-            let minute = item["minute"] as? Int
-          else { continue }
+          for item in alarms {
+            guard
+              let id = item["id"] as? String,
+              let enabled = item["enabled"] as? Bool,
+              enabled,
+              let title = item["title"] as? String,
+              let body = item["body"] as? String,
+              let hour = item["hour"] as? Int,
+              let minute = item["minute"] as? Int
+            else { continue }
 
-          let content = UNMutableNotificationContent()
-          content.title = title
-          content.body = body
-          content.sound = UNNotificationSound.default
-          if #available(iOS 15.0, *) {
-            content.interruptionLevel = .timeSensitive
+            let content = UNMutableNotificationContent()
+            content.title = title
+            content.body = body
+            content.sound = UNNotificationSound.default
+            if #available(iOS 15.0, *) {
+              content.interruptionLevel = .timeSensitive
+            }
+
+            var dateComponents = DateComponents()
+            dateComponents.hour = hour
+            dateComponents.minute = minute
+
+            let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
+            let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+            center.add(request, withCompletionHandler: nil)
           }
-
-          var dateComponents = DateComponents()
-          dateComponents.hour = hour
-          dateComponents.minute = minute
-
-          let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
-          let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
-          center.add(request, withCompletionHandler: nil)
         }
-        result(true)
+
+        center.getNotificationSettings { settings in
+          if settings.authorizationStatus == .notDetermined {
+            center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+              if granted {
+                scheduleAll()
+              }
+              DispatchQueue.main.async {
+                result(granted)
+              }
+            }
+          } else {
+            scheduleAll()
+            DispatchQueue.main.async {
+              result(settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional)
+            }
+          }
+        }
+
+      case "playAlarmSound":
+        DispatchQueue.main.async {
+          do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try AVAudioSession.sharedInstance().setActive(true)
+          } catch {}
+          AudioServicesPlayAlertSound(SystemSoundID(1005))
+          result(true)
+        }
 
       case "openClockApp":
         DispatchQueue.main.async {

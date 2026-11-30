@@ -105,6 +105,8 @@ class _MiSaludProWebViewState extends State<MiSaludProWebView>
         }
       } else if (action == 'openClock') {
         await _alarmChannel.invokeMethod('openClockApp');
+      } else if (action == 'playAlarmSound') {
+        await _alarmChannel.invokeMethod('playAlarmSound');
       } else if (action == 'syncWidgets') {
         final widgetData = decoded['widgetData'];
         if (widgetData != null) {
