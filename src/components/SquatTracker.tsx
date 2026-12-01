@@ -9,6 +9,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   Camera,
@@ -814,19 +815,20 @@ export function SquatTracker({ profile, userWeightKg, onFinish, onBack }: SquatT
   // ─── Render ───────────────────────────────────────────────────────────────
 
   if (!consentGiven) {
-    return (
+    return createPortal(
       <CameraConsentScreen
         onAccept={() => {
           unlockAudioContext();
           setConsentGiven(true);
         }}
         onBack={onBack}
-      />
+      />,
+      document.body
     );
   }
 
-  return (
-    <div className="fixed inset-0 z-50 bg-black flex flex-col keep-dark">
+  return createPortal(
+    <div className="fixed inset-0 z-[120] bg-black flex flex-col keep-dark">
       {/* Video + Canvas overlay */}
       <div className="relative flex-1 bg-black overflow-hidden">
         <video
@@ -1025,6 +1027,7 @@ export function SquatTracker({ profile, userWeightKg, onFinish, onBack }: SquatT
           onClose={() => setShowSettings(false)}
         />
       )}
-    </div>
+    </div>,
+    document.body
   );
 }

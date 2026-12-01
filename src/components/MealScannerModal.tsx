@@ -4,6 +4,7 @@
  * Flujo basado en cal_scanner: captura -> análisis IA real -> resultado editable -> guardar comida.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   Camera,
@@ -235,8 +236,8 @@ export function MealScannerModal({
 
   // ── VISTA 1: CÁMARA EN VIVO ────────────────────────────────────────────────
   if (!capturedUrl) {
-    return (
-      <div className="fixed inset-0 z-50 bg-black flex flex-col keep-dark">
+    return createPortal(
+      <div className="fixed inset-0 z-[120] bg-black flex flex-col keep-dark">
         <div className="relative flex-1 bg-black overflow-hidden">
           <video
             ref={videoRef}
@@ -379,13 +380,14 @@ export function MealScannerModal({
             onClose={() => setShowKeyModal(false)}
           />
         )}
-      </div>
+      </div>,
+      document.body
     );
   }
 
   // ── VISTA 2: ANALIZANDO / RESULTADO (scan_result_screen) ───────────────────
-  return (
-    <div className="fixed inset-0 z-50 bg-[#0A0D0B] flex flex-col overflow-y-auto">
+  return createPortal(
+    <div className="fixed inset-0 z-[120] bg-[#0A0D0B] flex flex-col overflow-y-auto">
       {/* Header */}
       <div
         className="px-4 pb-3 flex items-center justify-between border-b border-white/8 sticky top-0 bg-[#0A0D0B]/95 backdrop-blur-md z-10"
@@ -621,7 +623,8 @@ export function MealScannerModal({
           onClose={() => setShowKeyModal(false)}
         />
       )}
-    </div>
+    </div>,
+    document.body
   );
 }
 
