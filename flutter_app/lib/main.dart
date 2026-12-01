@@ -122,7 +122,13 @@ class _MiSaludProWebViewState extends State<MiSaludProWebView>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _controller = WebViewController()
+    final params = const PlatformWebViewControllerCreationParams();
+    _controller = WebViewController.fromPlatformCreationParams(
+      params,
+      onPermissionRequest: (WebViewPermissionRequest request) {
+        request.grant();
+      },
+    )
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFF0A0D0B))
       ..addJavaScriptChannel(
@@ -146,11 +152,7 @@ class _MiSaludProWebViewState extends State<MiSaludProWebView>
             ''');
           },
           onWebResourceError: (error) {
-            debugPrint('WebResourceError: \${error.description}');
-          },
-          onPermissionRequest: (WebViewPermissionRequest request) {
-            // Grant camera for MediaPipe Pose Landmarker in WebView (Android)
-            request.grant(request.types.toList());
+            debugPrint('WebResourceError: ${error.description}');
           },
         ),
       );
