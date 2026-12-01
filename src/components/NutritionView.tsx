@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Calculator,
   Camera,
@@ -852,58 +853,62 @@ export function NutritionView({
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {/* Shopping List Apple Glass Modal */}
-      {showShopping && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4">
-          <div className="apple-glass-elevated w-full max-w-md rounded-[32px] p-5 space-y-4 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-1">
-              <div>
-                <h3 className="font-display text-lg font-bold text-white">
-                  Lista de compras
-                </h3>
-                <p className="text-[11px] text-[#8E9D93]">
-                  Ingredientes saludables y compras pendientes
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowShopping(false)}
-                className="w-8 h-8 rounded-full bg-white/8 hover:bg-white/15 flex items-center justify-center text-[#C5D0C8] hover:text-white cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+      {/* Shopping List — Pantalla nativa iOS */}
+      {showShopping && createPortal(
+        <div className="fixed inset-0 z-[120] bg-[#0A0D0B] text-white flex flex-col overflow-y-auto">
+          <div
+            className="px-4 pb-3 flex items-center justify-between bg-[#0A0D0B]/95 backdrop-blur-md border-b border-white/8 sticky top-0 z-10"
+            style={{ paddingTop: 'max(3.2rem, env(safe-area-inset-top, 20px))' }}
+          >
+            <div>
+              <h3 className="font-display text-lg font-bold text-white">
+                Lista de compras
+              </h3>
+              <p className="text-[11px] text-[#8E9D93]">
+                Ingredientes saludables y compras pendientes
+              </p>
             </div>
+            <button
+              type="button"
+              onClick={() => setShowShopping(false)}
+              className="w-9 h-9 rounded-full bg-[#18211C] hover:bg-white/15 flex items-center justify-center text-[#C5D0C8] hover:text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
 
+          <div className="p-4 space-y-4 max-w-lg mx-auto w-full pb-10">
             <form onSubmit={handleAddShopSubmit} className="flex gap-2">
               <input
                 type="text"
                 value={newShopName}
                 onChange={(e) => setNewShopName(e.target.value)}
                 placeholder="Ingrediente (ej. Aguacate, Avena)..."
-                className="flex-1 min-h-[42px] px-3.5 rounded-2xl bg-black/40 border border-white/10 text-xs text-white placeholder:text-[#6E7C73] outline-none focus:border-[#74D834]/50"
+                className="flex-1 min-h-[46px] px-3.5 rounded-2xl bg-[#131A16] border border-white/10 text-xs text-white placeholder:text-[#6E7C73] outline-none focus:border-[#74D834]/50"
               />
               <input
                 type="text"
                 value={newShopQty}
                 onChange={(e) => setNewShopQty(e.target.value)}
                 placeholder="Cant."
-                className="w-18 min-h-[42px] px-2.5 rounded-2xl bg-black/40 border border-white/10 text-xs text-white text-center placeholder:text-[#6E7C73] outline-none focus:border-[#74D834]/50"
+                className="w-18 min-h-[46px] px-2.5 rounded-2xl bg-[#131A16] border border-white/10 text-xs text-white text-center placeholder:text-[#6E7C73] outline-none focus:border-[#74D834]/50"
               />
               <button
                 type="submit"
                 aria-label="Añadir a lista"
-                className="w-11 min-h-[42px] rounded-2xl bg-[#74D834] text-[#081007] flex items-center justify-center cursor-pointer hover:bg-[#82E63E] transition-all shrink-0"
+                className="w-12 min-h-[46px] rounded-2xl bg-[#74D834] text-[#081007] flex items-center justify-center cursor-pointer hover:bg-[#82E63E] transition-all shrink-0"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
               </button>
             </form>
 
-            <div className="divide-y divide-white/6 pt-1 max-h-72 overflow-y-auto pr-1">
+            <div className="rounded-3xl bg-[#131A16] border border-white/8 divide-y divide-white/6 overflow-hidden">
               {shoppingList.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#8E9D93]">
+                <div className="py-10 text-center text-xs text-[#8E9D93]">
                   No hay artículos en tu lista de compras
                 </div>
               ) : (
@@ -912,7 +917,7 @@ export function NutritionView({
                     key={item.id}
                     type="button"
                     onClick={() => onToggleShoppingItem(item.id)}
-                    className="w-full py-3 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-white/2 rounded-xl px-2 transition-all"
+                    className="w-full py-3.5 px-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-white/4 transition-all"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
@@ -925,14 +930,14 @@ export function NutritionView({
                         {item.checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                       </div>
                       <span
-                        className={`text-xs font-medium truncate ${
+                        className={`text-sm font-medium truncate ${
                           item.checked ? 'line-through text-[#6E7C73]' : 'text-white'
                         }`}
                       >
                         {item.name}
                       </span>
                     </div>
-                    <span className="text-[11px] font-mono-nums text-[#8E9D93] shrink-0">
+                    <span className="text-xs font-mono-nums text-[#8E9D93] shrink-0">
                       {item.quantity}
                     </span>
                   </button>
@@ -940,7 +945,8 @@ export function NutritionView({
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Escáner de Comida Cal AI con Cámara en Vivo */}
