@@ -97,9 +97,12 @@ function ema(prev: number, next: number, alpha: number): number {
 
 function CameraConsentScreen({ onAccept, onBack }: { onAccept: () => void; onBack: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 bg-[#060B08] flex flex-col overflow-y-auto">
+    <div className="fixed inset-0 z-[120] bg-[#060B08] flex flex-col overflow-y-auto">
       {/* Header */}
-      <div className="flex items-center gap-3 px-4 pt-safe-top pt-5 pb-4">
+      <div
+        className="flex items-center gap-3 px-4 pb-4"
+        style={{ paddingTop: 'max(3.2rem, env(safe-area-inset-top, 20px))' }}
+      >
         <button
           type="button"
           onClick={onBack}
@@ -525,7 +528,7 @@ export function SquatTracker({ profile, userWeightKg, onFinish, onBack }: SquatT
         if (p && (p.visibility ?? 1) > 0.3) {
           ctx.beginPath();
           ctx.arc(p.x * canvas.width, p.y * canvas.height, 5, 0, 2 * Math.PI);
-          ctx.fillStyle = idx === MP.LEFT_KNEE || idx === MP.RIGHT_KNEE ? '#FACC15' : '#74D834';
+          ctx.fillStyle = idx === MP.LEFT_KNEE || idx === MP.RIGHT_KNEE ? '#FFFFFF' : '#74D834';
           ctx.fill();
         }
       }
@@ -834,6 +837,7 @@ export function SquatTracker({ profile, userWeightKg, onFinish, onBack }: SquatT
         <video
           ref={videoRef}
           className="absolute inset-0 w-full h-full object-cover"
+          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
           playsInline
           muted
           autoPlay
@@ -841,10 +845,14 @@ export function SquatTracker({ profile, userWeightKg, onFinish, onBack }: SquatT
         <canvas
           ref={canvasRef}
           className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
         />
 
         {/* Top bar */}
-        <div className="absolute top-0 left-0 right-0 flex items-center gap-3 px-4 pt-safe-top pt-5 pb-3 bg-gradient-to-b from-black/80 to-transparent">
+        <div
+          className="absolute top-0 left-0 right-0 flex items-center gap-3 px-4 pb-3 bg-gradient-to-b from-black/80 to-transparent z-10"
+          style={{ paddingTop: 'max(3.2rem, env(safe-area-inset-top, 20px))' }}
+        >
           <button
             type="button"
             onClick={() => { stopCamera(); onBack(); }}

@@ -242,6 +242,7 @@ export function MealScannerModal({
           <video
             ref={videoRef}
             className="absolute inset-0 w-full h-full object-cover"
+            style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
             playsInline
             muted
             autoPlay
@@ -250,7 +251,7 @@ export function MealScannerModal({
           {/* Header */}
           <div
             className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 pb-3 bg-gradient-to-b from-black/80 to-transparent z-10"
-            style={{ paddingTop: 'max(1.25rem, env(safe-area-inset-top, 16px))' }}
+            style={{ paddingTop: 'max(3.2rem, env(safe-area-inset-top, 20px))' }}
           >
             <button
               type="button"
@@ -391,7 +392,7 @@ export function MealScannerModal({
       {/* Header */}
       <div
         className="px-4 pb-3 flex items-center justify-between border-b border-white/8 sticky top-0 bg-[#0A0D0B]/95 backdrop-blur-md z-10"
-        style={{ paddingTop: 'max(1.25rem, env(safe-area-inset-top, 16px))' }}
+        style={{ paddingTop: 'max(3.2rem, env(safe-area-inset-top, 20px))' }}
       >
         <button
           type="button"

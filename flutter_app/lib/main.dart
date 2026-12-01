@@ -137,7 +137,12 @@ class _MiSaludProWebViewState extends State<MiSaludProWebView>
       onPermissionRequest: (WebViewPermissionRequest request) {
         request.grant();
       },
-    )
+    );
+    if (_controller.platform is WebKitWebViewController) {
+      (_controller.platform as WebKitWebViewController)
+          .setAllowsBackForwardNavigationGestures(false);
+    }
+    _controller
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFF0A0D0B))
       ..addJavaScriptChannel(

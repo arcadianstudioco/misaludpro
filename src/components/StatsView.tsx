@@ -591,7 +591,7 @@ export function StatsView({
               Reps por día y profundidad promedio
             </p>
           </div>
-          <span className="text-[11px] font-semibold text-[#FACC15]">
+          <span className="text-[11px] font-semibold text-[#74D834]">
             {squatStats.totalReps} reps
           </span>
         </div>
@@ -636,7 +636,7 @@ export function StatsView({
                     fontSize: '11px',
                   }}
                 />
-                <Bar dataKey="reps" name="Reps" fill="#FACC15" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="reps" name="Reps" fill="#74D834" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
