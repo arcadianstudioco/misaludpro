@@ -85,11 +85,12 @@ Deno.serve(async (req) => {
   }
 
   const geminiKey = Deno.env.get('GEMINI_API_KEY')?.trim();
-  if (!geminiKey) {
+  const groqKey = Deno.env.get('GROQ_API_KEY')?.trim();
+  if (!geminiKey && !groqKey) {
     return jsonResponse(
       {
         error:
-          'Falta configurar GEMINI_API_KEY en los Secrets de Supabase para activar las funciones de IA.',
+          'Falta configurar GEMINI_API_KEY o GROQ_API_KEY en los Secrets de Supabase para activar las funciones de IA.',
       },
       503
     );
@@ -111,23 +112,63 @@ Deno.serve(async (req) => {
         return jsonResponse({ error: 'Falta la imagen del plato.' }, 400);
       }
 
-      const result = await callGemini(
-        geminiKey,
-        [
-          {
-            inlineData: {
-              mimeType,
-              data: imageBase64,
+      if (geminiKey) {
+        const result = await callGemini(
+          geminiKey,
+          [
+            {
+              inlineData: {
+                mimeType,
+                data: imageBase64,
+              },
             },
-          },
-          {
-            text: 'Analiza este plato de comida. Identifica los alimentos visibles, estima la porción total y devuelve un JSON exacto con: {"name": string (nombre corto en español), "portion": string (ej. "1 plato mediano (~380 g)"), "calories": number, "proteinG": number, "carbsG": number, "fatG": number, "confidenceNote": string (máximo 12 palabras)}.',
-          },
-        ],
-        'Eres un nutricionista deportivo preciso. Responde siempre en español y únicamente en JSON válido con números enteros.'
-      );
+            {
+              text: 'Analiza este plato de comida. Identifica los alimentos visibles, estima la porción total y devuelve un JSON exacto con: {"name": string (nombre corto en español), "portion": string (ej. "1 plato mediano (~380 g)"), "calories": number, "proteinG": number, "carbsG": number, "fatG": number, "confidenceNote": string (máximo 12 palabras)}.',
+            },
+          ],
+          'Eres un nutricionista deportivo preciso. Responde siempre en español y únicamente en JSON válido con números enteros.'
+        );
+        return jsonResponse({ ok: true, data: result });
+      }
 
-      return jsonResponse({ ok: true, data: result });
+      // Groq Vision fallback (meta-llama/llama-4-scout-17b-16e-instruct)
+      const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${groqKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+          messages: [
+            {
+              role: 'user',
+              content: [
+                {
+                  type: 'image_url',
+                  image_url: { url: `data:${mimeType};base64,${imageBase64}` },
+                },
+                {
+                  type: 'text',
+                  text: 'Analiza este plato de comida en español y devuelve ÚNICAMENTE JSON válido con: {"name": string, "portion": string, "calories": number, "proteinG": number, "carbsG": number, "fatG": number, "confidenceNote": string}.',
+                },
+              ],
+            },
+          ],
+          max_tokens: 260,
+          temperature: 0.2,
+        }),
+      });
+      const groqData = await groqRes.json();
+      if (!groqRes.ok) {
+        throw new Error(groqData?.error?.message || `Groq error (${groqRes.status})`);
+      }
+      const text = String(groqData?.choices?.[0]?.message?.content || '');
+      const match = text.match(/\{[\s\S]*\}/);
+      if (!match) {
+        throw new Error('Groq no devolvió JSON válido.');
+      }
+      return jsonResponse({ ok: true, data: JSON.parse(match[0]) });
     }
 
     if (action === 'progress_diagnosis') {

@@ -123,9 +123,123 @@ async function invokeAiHealth<T>(
   return json.data;
 }
 
-export async function analyzeMealPhoto(file: File): Promise<MealPhotoAnalysis> {
+const GROQ_KEY_STORAGE = 'misalud_groq_api_key';
+const GROQ_VISION_MODEL = 'meta-llama/llama-4-scout-17b-16e-instruct';
+
+export function getGroqApiKey(): string {
   try {
-    const { base64, mimeType } = await compressImageToBase64(file);
+    const stored = localStorage.getItem(GROQ_KEY_STORAGE)?.trim();
+    if (stored) return stored;
+  } catch {
+    // ignore storage errors
+  }
+  const envKey = (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+    ?.VITE_GROQ_API_KEY;
+  return envKey?.trim() || '';
+}
+
+export function setGroqApiKey(key: string): void {
+  try {
+    const clean = key.trim();
+    if (clean) localStorage.setItem(GROQ_KEY_STORAGE, clean);
+    else localStorage.removeItem(GROQ_KEY_STORAGE);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+async function analyzeWithGroqVision(
+  base64: string,
+  mimeType: string,
+  apiKey: string
+): Promise<MealPhotoAnalysis> {
+  if (!isAppOnline()) {
+    throw new Error('Necesitas conexión a internet para analizar la comida con IA.');
+  }
+
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: GROQ_VISION_MODEL,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'image_url',
+              image_url: { url: `data:${mimeType};base64,${base64}` },
+            },
+            {
+              type: 'text',
+              text:
+                'Analiza esta imagen e identifica el plato o alimento. ' +
+                'Estima calorías totales (kcal), proteínas (g), carbohidratos (g), grasas (g) y porción aproximada en español. ' +
+                'Devuelve ÚNICAMENTE JSON válido sin markdown ni texto adicional con este formato exacto: ' +
+                '{"name": "nombre corto en español", "portion": "ej. 1 plato mediano (~350 g)", "calories": 400, "protein": 25, "carbs": 45, "fat": 12, "confidenceNote": "nota breve en español"}',
+            },
+          ],
+        },
+      ],
+      max_tokens: 260,
+      temperature: 0.2,
+    }),
+  });
+
+  if (!res.ok) {
+    const errBody = await res.text().catch(() => '');
+    if (res.status === 401) {
+      throw new Error('La clave de Groq API no es válida o expiró.');
+    }
+    throw new Error(`Error de Groq Vision (${res.status}): ${errBody.slice(0, 140)}`);
+  }
+
+  const data = (await res.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const output = data?.choices?.[0]?.message?.content;
+  if (!output || typeof output !== 'string') {
+    throw new Error('La IA no devolvió respuesta para esta imagen.');
+  }
+
+  const match = output.match(/\{[\s\S]*\}/);
+  if (!match) {
+    throw new Error('La IA no devolvió un formato JSON válido.');
+  }
+
+  const parsed = JSON.parse(match[0]) as Record<string, unknown>;
+  const name = String(parsed.name || '').trim();
+  if (!name) {
+    throw new Error('No se pudo identificar el alimento en la foto.');
+  }
+
+  return {
+    name,
+    portion: String(parsed.portion || '1 porción estimada'),
+    calories: Math.max(0, Math.round(Number(parsed.calories) || 0)),
+    proteinG: Math.max(0, Math.round(Number(parsed.proteinG ?? parsed.protein) || 0)),
+    carbsG: Math.max(0, Math.round(Number(parsed.carbsG ?? parsed.carbs) || 0)),
+    fatG: Math.max(0, Math.round(Number(parsed.fatG ?? parsed.fat) || 0)),
+    confidenceNote: String(
+      parsed.confidenceNote || 'Escaneo real con Groq Vision (Llama 4 Scout)'
+    ),
+  };
+}
+
+export async function analyzeMealPhoto(file: File): Promise<MealPhotoAnalysis> {
+  const { base64, mimeType } = await compressImageToBase64(file);
+  const groqKey = getGroqApiKey();
+
+  // 1) Si el usuario configuró su Groq API Key (como en cal_scanner), úsala primero
+  if (groqKey) {
+    return analyzeWithGroqVision(base64, mimeType, groqKey);
+  }
+
+  // 2) Intentar con Supabase Edge Function (ai-health)
+  try {
     const raw = await invokeAiHealth<Partial<MealPhotoAnalysis>>('meal_photo', {
       imageBase64: base64,
       mimeType,
@@ -143,34 +257,13 @@ export async function analyzeMealPhoto(file: File): Promise<MealPhotoAnalysis> {
       };
     }
   } catch (err) {
-    console.warn('AI Cloud Photo scan fallback triggered:', err);
+    const msg = err instanceof Error ? err.message : 'No se pudo analizar la imagen.';
+    throw new Error(
+      `MISSING_AI_KEY_OR_CLOUD:${msg}`
+    );
   }
 
-  // Graceful Local Fallback: Never fail on offline/cloud timeout
-  // Extracts clean readable name from filename or provides a healthy default
-  const cleanName = file.name
-    ? file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ').trim()
-    : 'Plato saludable';
-
-  const defaultMeals = [
-    { name: 'Pechuga a la plancha con arroz y ensalada', cal: 480, p: 38, c: 45, f: 12 },
-    { name: 'Bowl de pollo, quinoa y vegetales', cal: 450, p: 35, c: 42, f: 11 },
-    { name: 'Huevos revueltos con tostadas y aguacate', cal: 390, p: 20, c: 28, f: 18 },
-    { name: 'Salmón con batata y espárragos', cal: 510, p: 34, c: 38, f: 17 },
-  ];
-  const picked = defaultMeals[Math.floor(Math.random() * defaultMeals.length)];
-
-  return {
-    name: cleanName.length > 3 && !/image|img|photo|camera|capture/i.test(cleanName)
-      ? cleanName
-      : picked.name,
-    portion: '1 plato completo estimado',
-    calories: picked.cal,
-    proteinG: picked.p,
-    carbsG: picked.c,
-    fatG: picked.f,
-    confidenceNote: 'Estimación inteligente instantánea (modo offline/rápido)',
-  };
+  throw new Error('MISSING_AI_KEY_OR_CLOUD:No se recibió respuesta de análisis.');
 }
 
 export async function analyzeProgressDiagnosis(

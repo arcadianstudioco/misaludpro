@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   Calculator,
   Camera,
@@ -25,6 +25,10 @@ import {
 import { FOOD_CATALOG, FoodCatalogItem } from '../data/seedData';
 import { ProgressRing } from './ProgressRing';
 import { estimateNutritionFromFoodName, FoodEstimate } from '../utils/foodIntelligence';
+
+const MealScannerModal = lazy(() =>
+  import('./MealScannerModal').then((m) => ({ default: m.MealScannerModal }))
+);
 
 interface NutritionViewProps {
   profile: UserProfile;
@@ -130,6 +134,7 @@ export function NutritionView({
   };
 
   // AI Photo Scanner state
+  const [showCameraScanner, setShowCameraScanner] = useState(false);
   const [photoScanning, setPhotoScanning] = useState(false);
   const [photoScanNote, setPhotoScanNote] = useState<string | null>(null);
   const [photoScanError, setPhotoScanError] = useState<string | null>(null);
@@ -235,9 +240,9 @@ export function NutritionView({
       setPhotoScanNote(`${result.portion} · ${result.confidenceNote}`);
       setActiveModalTab('manual');
     } catch (err) {
-      setPhotoScanError(
-        err instanceof Error ? err.message : 'No se pudo analizar la foto del plato.'
-      );
+      const msg =
+        err instanceof Error ? err.message : 'No se pudo analizar la foto del plato.';
+      setPhotoScanError(msg.replace('MISSING_AI_KEY_OR_CLOUD:', '').trim());
     } finally {
       setPhotoScanning(false);
     }
@@ -426,7 +431,11 @@ export function NutritionView({
           <span className="text-xs font-semibold text-white">Registrar</span>
         </button>
 
-        <label className="apple-glass-card rounded-2xl p-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer text-center group transition-all">
+        <button
+          type="button"
+          onClick={() => setShowCameraScanner(true)}
+          className="apple-glass-card rounded-2xl p-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer text-center group transition-all"
+        >
           <div className="w-8 h-8 rounded-full bg-[#3FC8FF]/15 border border-[#3FC8FF]/30 flex items-center justify-center text-[#3FC8FF] group-hover:scale-105 transition-transform">
             {photoScanning ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -437,15 +446,7 @@ export function NutritionView({
           <span className="text-xs font-semibold text-white">
             {photoScanning ? 'Analizando...' : 'Escanear IA'}
           </span>
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            disabled={photoScanning}
-            onChange={(e) => void handleMealPhotoScan(e)}
-            className="hidden"
-          />
-        </label>
+        </button>
 
         <button
           type="button"
@@ -814,27 +815,40 @@ export function NutritionView({
                   </div>
                 )}
 
-                <label className="w-full min-h-[46px] rounded-2xl bg-[#74D834] text-[#081007] font-display font-bold text-xs flex items-center justify-center gap-2 cursor-pointer hover:bg-[#82E63E] transition-all">
-                  {photoScanning ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Analizando comida...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Camera className="w-4 h-4" />
-                      <span>Tomar foto del plato</span>
-                    </>
-                  )}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    disabled={photoScanning}
-                    onChange={(e) => void handleMealPhotoScan(e)}
-                    className="hidden"
-                  />
-                </label>
+                <div className="space-y-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMealModal(false);
+                      setShowCameraScanner(true);
+                    }}
+                    className="w-full min-h-[46px] rounded-2xl bg-[#74D834] text-[#081007] font-display font-bold text-xs flex items-center justify-center gap-2 cursor-pointer hover:bg-[#82E63E] transition-all"
+                  >
+                    <Camera className="w-4 h-4" />
+                    <span>Abrir cámara en vivo (Cal AI)</span>
+                  </button>
+
+                  <label className="w-full min-h-[44px] rounded-2xl bg-white/8 border border-white/12 text-white font-display font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer hover:bg-white/12 transition-all">
+                    {photoScanning ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Analizando comida...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-4 h-4 text-[#3FC8FF]" />
+                        <span>Subir foto desde galería</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={photoScanning}
+                      onChange={(e) => void handleMealPhotoScan(e)}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
               </div>
             )}
           </div>
@@ -927,6 +941,21 @@ export function NutritionView({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Escáner de Comida Cal AI con Cámara en Vivo */}
+      {showCameraScanner && (
+        <Suspense fallback={null}>
+          <MealScannerModal
+            initialSlot={selectedSlot}
+            onSaveMeal={(scanned) => {
+              onAddMeal(scanned);
+              setAddedToast(scanned.name);
+              window.setTimeout(() => setAddedToast(null), 2000);
+            }}
+            onClose={() => setShowCameraScanner(false)}
+          />
+        </Suspense>
       )}
     </div>
   );
