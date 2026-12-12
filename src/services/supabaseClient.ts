@@ -215,6 +215,32 @@ export async function syncAppStateToSupabase(state: AppState): Promise<{ ok: boo
       return { ok: false, error: error.message };
     }
 
+    if (state.subscription) {
+      const sub = state.subscription;
+      const { error: subErr } = await client.from('user_subscriptions').upsert(
+        {
+          user_id: user.id,
+          plan_id: sub.planId,
+          billing_period: sub.billingPeriod ?? null,
+          product_id: sub.productId ?? null,
+          started_at: sub.startedAt,
+          expires_at: sub.expiresAt,
+          trial_active: sub.trialActive,
+          trial_used: sub.trialUsed,
+          meal_scans_month: sub.mealScansMonth,
+          meal_scans_used: sub.mealScansUsed,
+          will_renew: sub.willRenew ?? false,
+          store_source: sub.storeSource ?? 'none',
+          last_verified_at: sub.lastVerifiedAt ?? null,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id' }
+      );
+      if (subErr) {
+        console.warn('user_subscriptions upsert warning:', subErr.message);
+      }
+    }
+
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Error de sincronización con Supabase' };
@@ -245,9 +271,37 @@ export async function fetchAppStateFromSupabase(): Promise<{ ok: boolean; state?
     };
     const { _subscription, ...cleanProfile } = rawProfile;
 
+    let subscription = _subscription;
+    try {
+      const { data: subRow } = await client
+        .from('user_subscriptions')
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (subRow) {
+        subscription = {
+          planId: subRow.plan_id,
+          billingPeriod: subRow.billing_period ?? undefined,
+          productId: subRow.product_id ?? undefined,
+          startedAt: subRow.started_at ?? null,
+          expiresAt: subRow.expires_at ?? null,
+          trialActive: Boolean(subRow.trial_active),
+          trialUsed: Boolean(subRow.trial_used),
+          mealScansMonth: subRow.meal_scans_month,
+          mealScansUsed: Number(subRow.meal_scans_used) || 0,
+          willRenew: Boolean(subRow.will_renew),
+          storeSource: subRow.store_source ?? 'none',
+          lastVerifiedAt: subRow.last_verified_at ?? null,
+        };
+      }
+    } catch {
+      // Fallback to profile._subscription
+    }
+
     const state: Partial<AppState> = {
       profile: cleanProfile as UserProfile,
-      subscription: _subscription,
+      subscription,
       habitsByDate: data.habits_by_date,
       meals: data.meals,
       measurements: data.measurements,
