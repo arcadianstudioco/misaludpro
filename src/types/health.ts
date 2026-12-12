@@ -198,9 +198,36 @@ export interface ReminderSettings {
   wakeUpTime?: string;
 }
 
+export type SubscriptionPlanId = 'free' | 'pro' | 'premium';
+
+export type BillingPeriod = 'monthly' | 'yearly';
+
+export type SubscriptionProductId =
+  | 'misalud_pro_monthly'
+  | 'misalud_pro_yearly'
+  | 'misalud_premium_monthly'
+  | 'misalud_premium_yearly';
+
+export interface UserSubscription {
+  planId: SubscriptionPlanId;
+  billingPeriod?: BillingPeriod;
+  productId?: SubscriptionProductId;
+  startedAt: string | null;
+  expiresAt: string | null;
+  trialActive: boolean;
+  trialUsed: boolean;
+  mealScansMonth: string; // YYYY-MM
+  mealScansUsed: number;
+  willRenew?: boolean;
+  storeSource?: 'apple' | 'google' | 'trial' | 'none';
+  lastVerifiedAt?: string | null;
+}
+
 export interface AppState {
   isAuthenticated: boolean;
+  isGuest?: boolean;
   profile: UserProfile;
+  subscription?: UserSubscription;
   habitsByDate: Record<string, DailyHabits>;
   dailyNotes?: Record<string, string>;
   routines: WorkoutRoutine[];

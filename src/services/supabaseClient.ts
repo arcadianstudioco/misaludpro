@@ -190,11 +190,15 @@ export async function syncAppStateToSupabase(state: AppState): Promise<{ ok: boo
     if (!user) return { ok: false, error: 'Usuario no autenticado en Supabase' };
 
     // With Row Level Security (RLS), user_id must strictly match auth.uid()
+    const profilePayload = state.subscription
+      ? { ...state.profile, _subscription: state.subscription }
+      : state.profile;
+
     const { error } = await client.from('user_app_states').upsert(
       {
         user_id: user.id,
         email: user.email,
-        profile: state.profile,
+        profile: profilePayload,
         habits_by_date: state.habitsByDate,
         meals: state.meals,
         measurements: state.measurements,
@@ -236,8 +240,14 @@ export async function fetchAppStateFromSupabase(): Promise<{ ok: boolean; state?
     if (error) return { ok: false, error: error.message };
     if (!data) return { ok: true, state: null };
 
+    const rawProfile = (data.profile || {}) as UserProfile & {
+      _subscription?: AppState['subscription'];
+    };
+    const { _subscription, ...cleanProfile } = rawProfile;
+
     const state: Partial<AppState> = {
-      profile: data.profile as UserProfile,
+      profile: cleanProfile as UserProfile,
+      subscription: _subscription,
       habitsByDate: data.habits_by_date,
       meals: data.meals,
       measurements: data.measurements,

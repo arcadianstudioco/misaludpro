@@ -5,6 +5,7 @@ import {
   Camera,
   Check,
   ChevronRight,
+  Crown,
   Database,
   Download,
   ExternalLink,
@@ -50,6 +51,9 @@ import { calculateBmi, calculateMacroTargets } from '../data/seedData';
 import { ThemeMode } from '../hooks/useTheme';
 import { AuthUser } from '../services/authClient';
 import { LegalDocTab, LegalDocumentsModal } from './LegalDocumentsModal';
+import { hasPlanFeature, PlanFeatureKey, PLANS } from '../plans';
+import { SubscriptionPlanId, UserSubscription } from '../types/health';
+import { NativeBillingResult } from '../utils/nativeBilling';
 import {
   Achievement,
   computeAchievements,
@@ -94,6 +98,18 @@ interface ProfileViewProps {
     unlockedCount: number;
     totalXp: number;
   };
+  subscription?: UserSubscription;
+  effectivePlanId?: SubscriptionPlanId;
+  isGuest?: boolean;
+  mealScanQuota?: {
+    planId: SubscriptionPlanId;
+    used: number;
+    limit: number | null;
+    remaining: number | null;
+    canScan: boolean;
+  };
+  onOpenPaywall?: (feature?: PlanFeatureKey, reason?: string) => void;
+  onVerifiedBilling?: (result: NativeBillingResult) => void;
 }
 
 export function ProfileView({
@@ -122,6 +138,11 @@ export function ProfileView({
   habitsByDate = {},
   measurements = [],
   meals = [],
+  subscription,
+  effectivePlanId = 'free',
+  isGuest = false,
+  mealScanQuota,
+  onOpenPaywall,
 }: ProfileViewProps) {
   const [showSettings, setShowSettings] = useState(false);
   const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
@@ -639,6 +660,73 @@ export function ProfileView({
           </section>
 
           {/* Acceso directo a configuración y datos de cuenta */}
+          {/* Tarjeta de Plan Actual y Suscripción */}
+          {(() => {
+            const activePlan = PLANS[effectivePlanId];
+            const expLabel = subscription?.expiresAt
+              ? new Date(subscription.expiresAt).toLocaleDateString('es-ES', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })
+              : null;
+            const isFreeOrTrial = effectivePlanId === 'free' || Boolean(subscription?.trialActive);
+
+            return (
+              <div className="rounded-2xl bg-[#111814] border border-[#74D834]/30 p-4 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#74D834]/15 border border-[#74D834]/35 flex items-center justify-center text-[#74D834] shrink-0">
+                      <Crown className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-bold text-white">
+                          Plan {activePlan.name}
+                        </p>
+                        {subscription?.trialActive && (
+                          <span className="px-2 py-0.5 rounded-full bg-[#74D834]/20 text-[#74D834] text-[9px] font-extrabold uppercase">
+                            Prueba 7 días
+                          </span>
+                        )}
+                        {isGuest && (
+                          <span className="px-2 py-0.5 rounded-full bg-white/10 text-[#9AA89E] text-[9px] font-bold uppercase">
+                            Invitado
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-[#9AA89E]">
+                        {expLabel
+                          ? `Vence: ${expLabel}`
+                          : effectivePlanId === 'free'
+                            ? 'Sin vencimiento · Plan básico'
+                            : 'Suscripción activa'}
+                      </p>
+                    </div>
+                  </div>
+                  {mealScanQuota && (
+                    <span className="text-[10px] font-mono-nums text-[#74D834] bg-[#74D834]/10 px-2 py-1 rounded-lg shrink-0">
+                      {mealScanQuota.limit === null
+                        ? 'Escaneos ∞'
+                        : `${mealScanQuota.remaining}/${mealScanQuota.limit} escaneos`}
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenPaywall?.()}
+                  className="w-full min-h-[42px] rounded-xl bg-[#74D834] text-[#081007] font-display font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#82E63E] apple-press"
+                >
+                  <Crown className="w-3.5 h-3.5" />
+                  <span>
+                    {isFreeOrTrial ? 'Mejorar mi plan' : 'Gestionar suscripción'}
+                  </span>
+                </button>
+              </div>
+            );
+          })()}
+
           <button
             type="button"
             onClick={() => setShowSettings(true)}
@@ -860,7 +948,18 @@ export function ProfileView({
                   type="button"
                   role="switch"
                   aria-checked={item.enabled}
-                  onClick={() => onUpdateReminders({ [item.key]: !item.enabled })}
+                  onClick={() => {
+                    if (
+                      item.key !== 'workoutEnabled' &&
+                      !item.enabled &&
+                      subscription &&
+                      !hasPlanFeature(subscription, 'advanced_reminders')
+                    ) {
+                      onOpenPaywall?.('advanced_reminders');
+                      return;
+                    }
+                    onUpdateReminders({ [item.key]: !item.enabled });
+                  }}
                   className={`w-10 h-5 rounded-full p-0.5 transition-colors cursor-pointer ${
                     item.enabled ? 'bg-[#74D834]' : 'bg-[#253028]'
                   }`}

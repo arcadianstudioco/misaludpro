@@ -48,12 +48,17 @@ const AchievementsView = lazy(() =>
 const SquatTracker = lazy(() =>
   import('./components/SquatTracker').then((m) => ({ default: m.SquatTracker }))
 );
+const PaywallModal = lazy(() =>
+  import('./components/PaywallModal').then((m) => ({ default: m.PaywallModal }))
+);
 import {
   Achievement,
   computeAchievements,
   computeUserLevel,
 } from './utils/achievements';
 import { playNativeAlarmSound, syncNativeAlarms, syncNativeWidgets } from './utils/nativeAlarms';
+import { BILLING_CONFIG, hasPlanFeature, PlanFeatureKey } from './plans';
+import { checkNativeSubscriptionStatus } from './utils/nativeBilling';
 import { playPhaseCue, unlockAudioContext } from './utils/audioCues';
 import { estimateStepsFromSessions } from './components/SessionsModal';
 import { useTheme } from './hooks/useTheme';
@@ -73,6 +78,13 @@ const NAV_ITEMS: {
 export default function App() {
   const {
     state,
+    subscription,
+    effectivePlanId,
+    isGuest,
+    mealScanQuota,
+    consumeMealScan,
+    activateTrialIfEligible,
+    applyVerifiedBillingResult,
     authUser,
     authChecking,
     syncStatus,
@@ -126,6 +138,11 @@ export default function App() {
   const [activeReminderToast, setActiveReminderToast] = useState<string | null>(null);
   const [pdfModalResult, setPdfModalResult] = useState<GeneratedPdfResult | null>(null);
   const [showSquatTracker, setShowSquatTracker] = useState(false);
+  const [paywallContext, setPaywallContext] = useState<{
+    open: boolean;
+    feature?: PlanFeatureKey | null;
+    reason?: string | null;
+  }>({ open: false });
   const firedRemindersRef = useRef<Set<string>>(new Set());
   const { theme, setTheme } = useTheme();
 
@@ -315,9 +332,10 @@ export default function App() {
     syncNativeAlarms(state.reminders);
   }, [state?.isAuthenticated, state?.reminders]);
 
-  // Keep native iOS WidgetKit widgets synced with live health metrics
+  // Keep native iOS WidgetKit widgets synced with live health metrics (Pro / Premium)
   useEffect(() => {
     if (!state || !state.isAuthenticated) return;
+    if (!hasPlanFeature(subscription, 'ios_widget')) return;
     const todaySessions = state.workoutSessions.filter((s) => s.completedAt === today);
     const stepsToday = estimateStepsFromSessions(todaySessions);
     const milesToday = Number(
@@ -337,7 +355,38 @@ export default function App() {
       streakDays: habitStreaks.overall.days,
       goalPercent: dailyGoalPercent,
     });
-  }, [state, today, todayHabits, habitStreaks.overall.days, nutritionTotals.calories, dailyGoalPercent]);
+  }, [
+    state,
+    subscription,
+    today,
+    todayHabits,
+    habitStreaks.overall.days,
+    nutritionTotals.calories,
+    dailyGoalPercent,
+  ]);
+
+  // Verify real store subscription status on launch when billing is enabled
+  useEffect(() => {
+    if (!state?.isAuthenticated || isGuest || !BILLING_CONFIG.revenueCatEnabled) return;
+    void checkNativeSubscriptionStatus(state.profile.id).then((res) => {
+      if (res.ok) applyVerifiedBillingResult(res);
+    });
+  }, [state?.isAuthenticated, state?.profile?.id, isGuest, applyVerifiedBillingResult]);
+
+  const openPaywall = useCallback((feature?: PlanFeatureKey | null, reason?: string | null) => {
+    setPaywallContext({ open: true, feature: feature ?? null, reason: reason ?? null });
+  }, []);
+
+  const requireFeature = useCallback(
+    (feature: PlanFeatureKey, onAllowed: () => void, reason?: string) => {
+      if (hasPlanFeature(subscription, feature)) {
+        onAllowed();
+      } else {
+        openPaywall(feature, reason ?? null);
+      }
+    },
+    [subscription, openPaywall]
+  );
 
   const isAuthenticated = Boolean(state && state.isAuthenticated);
   const currentWeightKg =
@@ -350,6 +399,10 @@ export default function App() {
 
   const handleExportPlanPdf = useCallback(() => {
     if (!state) return null;
+    if (!hasPlanFeature(subscription, 'pdf_export')) {
+      openPaywall('pdf_export');
+      return null;
+    }
     const res = exportHealthPlanPdf({
       state,
       today,
@@ -358,7 +411,7 @@ export default function App() {
     });
     setPdfModalResult(res);
     return res.fileName;
-  }, [state, today, latestMeasurement, nutritionTotals]);
+  }, [state, subscription, openPaywall, today, latestMeasurement, nutritionTotals]);
 
   const renderMobileScreenContent = () => {
     if (authChecking && (!state || !state.isAuthenticated)) {
@@ -500,7 +553,9 @@ export default function App() {
               onToggleMyRoutine={toggleRoutineInMyList}
               onOpenKegelGuide={() => setShowHealthSubView(true)}
               onExportPdf={handleExportPlanPdf}
-              onLaunchSquatCamera={() => setShowSquatTracker(true)}
+              onLaunchSquatCamera={() =>
+                requireFeature('squat_camera', () => setShowSquatTracker(true))
+              }
             />
           </div>
         )}
@@ -546,6 +601,9 @@ export default function App() {
               onToggleShoppingItem={toggleShoppingItem}
               onAddShoppingItem={addShoppingItem}
               onExportPdf={handleExportPlanPdf}
+              mealScanQuota={mealScanQuota}
+              onConsumeMealScan={consumeMealScan}
+              onRequirePlanUpgrade={(feature, reason) => openPaywall(feature, reason)}
             />
           </div>
         )}
@@ -572,6 +630,8 @@ export default function App() {
               calorieTargetMax={state.profile.calorieTargetMax}
               onAddManualSession={completeWorkoutSession}
               onDeleteSession={deleteWorkoutSession}
+              subscription={subscription}
+              onRequireUpgrade={(feature, reason) => openPaywall(feature, reason)}
             />
           </div>
         )}
@@ -590,13 +650,27 @@ export default function App() {
               isOnline={isOnline}
               isSimulatedOffline={isSimulatedOffline}
               onToggleSimulatedOffline={toggleSimulatedOffline}
-              onManualSync={manualSync}
+              onManualSync={() => {
+                if (!hasPlanFeature(subscription, 'cloud_sync')) {
+                  openPaywall('cloud_sync');
+                  return Promise.resolve(false);
+                }
+                return manualSync();
+              }}
               onSetTheme={setTheme}
               onUpdateProfile={updateProfile}
               onUpdateReminders={updateReminders}
               onChangePassword={changePassword}
               onExportPlanPdf={handleExportPlanPdf}
-              onExportJson={exportAllDataJson}
+              onExportJson={() =>
+                requireFeature('full_backup', () => exportAllDataJson())
+              }
+              subscription={subscription}
+              effectivePlanId={effectivePlanId}
+              isGuest={isGuest}
+              mealScanQuota={mealScanQuota}
+              onOpenPaywall={(feature, reason) => openPaywall(feature, reason)}
+              onVerifiedBilling={applyVerifiedBillingResult}
               onSignOut={signOut}
               onDeleteAccount={() => void deleteAccountAndData()}
               currentStreak={habitStreaks.overall.days}
@@ -788,6 +862,24 @@ export default function App() {
             measurements={state.measurements}
             meals={state.meals}
             onClose={() => setShowAchievementsView(false)}
+          />
+        )}
+
+        {/* Paywall de Planes y Suscripciones MiSalud+ */}
+        {paywallContext.open && state && (
+          <PaywallModal
+            subscription={subscription}
+            userId={state.profile.id}
+            isGuest={isGuest}
+            blockedFeature={paywallContext.feature}
+            customReason={paywallContext.reason}
+            onClose={() => setPaywallContext({ open: false })}
+            onVerifiedBilling={applyVerifiedBillingResult}
+            onActivateTrial={activateTrialIfEligible}
+            onRequestCreateAccount={() => {
+              setPaywallContext({ open: false });
+              signOut();
+            }}
           />
         )}
       </Suspense>

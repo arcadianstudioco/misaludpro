@@ -90,6 +90,32 @@ class _MiSaludProWebViewState extends State<MiSaludProWebView>
     try {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
       final action = decoded['action'] as String?;
+
+      // Puente de suscripciones (RevenueCat / StoreKit / Google Play Billing)
+      if (action == 'purchaseSubscription' ||
+          action == 'restorePurchases' ||
+          action == 'getSubscriptionStatus') {
+        // Interruptor de configuración real de tiendas:
+        // Cambia a `true` cuando agregues `purchases_flutter` en pubspec.yaml
+        // y configures las API keys de RevenueCat para Apple / Google.
+        const bool revenueCatConfigured = false;
+        if (!revenueCatConfigured) {
+          final payload = jsonEncode({
+            'ok': false,
+            'action': action,
+            'notConfigured': true,
+            'error':
+                'Falta configurar RevenueCat (purchases_flutter) y los productos en App Store Connect / Google Play Console.',
+          });
+          if (mounted) {
+            _controller.runJavaScript(
+              "window.dispatchEvent(new CustomEvent('flutter-billing-result', { detail: $payload }));",
+            );
+          }
+          return;
+        }
+      }
+
       if (!Platform.isIOS) return;
 
       if (action == 'requestAlarmPermission') {

@@ -22,9 +22,21 @@ import {
   ProgressPhoto,
   ReminderSettings,
   UserProfile,
+  UserSubscription,
   WorkoutLocation,
   WorkoutSessionLog,
 } from '../types/health';
+import {
+  createDefaultFreeSubscription,
+  createNewUserTrialSubscription,
+  getCurrentYearMonth,
+  getEffectivePlanId,
+  getMealScanQuota,
+  getPlanFromProductId,
+  hasPlanFeature,
+  normalizeSubscription,
+} from '../plans';
+import { NativeBillingResult } from '../utils/nativeBilling';
 import {
   AuthProvider,
   AuthResponsePayload,
@@ -114,9 +126,14 @@ const DEMO_STORAGE_KEY = 'mi_salud_pro_state_v1';
 const LOCAL_FALLBACK_STATE_KEY = 'msp_offline_state_backup';
 
 function hydrateDemoState(parsed: AppState): AppState {
+  const normalizedSub = normalizeSubscription(parsed.subscription);
   if (parsed.profile.id === 'user-local-1') {
     const today = getTodayIso();
-    let updated = parsed;
+    let updated: AppState = {
+      ...parsed,
+      isGuest: true,
+      subscription: normalizedSub,
+    };
     if (Object.keys(parsed.habitsByDate || {}).length <= 1) {
       updated = {
         ...updated,
@@ -140,7 +157,10 @@ function hydrateDemoState(parsed: AppState): AppState {
     }
     return updated;
   }
-  return parsed;
+  return {
+    ...parsed,
+    subscription: normalizedSub,
+  };
 }
 
 function loadInitialFastState(): AppState | null {
@@ -421,7 +441,7 @@ export function useHealthStore() {
       return;
     }
 
-    if (!state.isAuthenticated) {
+    if (!state.isAuthenticated || state.isGuest || !hasPlanFeature(state.subscription, 'cloud_sync')) {
       return;
     }
 
@@ -564,7 +584,12 @@ export function useHealthStore() {
   const startDemoAccount = useCallback(() => {
     setInMemoryBearerToken(null);
     setAuthUser(null);
-    setState(createDemoState());
+    const demo = createDemoState();
+    setState({
+      ...demo,
+      isGuest: true,
+      subscription: createDefaultFreeSubscription(),
+    });
   }, []);
 
   const createAccount = useCallback(
@@ -655,7 +680,12 @@ export function useHealthStore() {
 
       skipNextSyncRef.current = true;
       setAuthUser(authUsr);
-      const finalState: AppState = { ...freshState, isAuthenticated: true };
+      const finalState: AppState = {
+        ...freshState,
+        isAuthenticated: true,
+        isGuest: false,
+        subscription: createNewUserTrialSubscription(),
+      };
       setState(finalState);
 
       // 5. Save state locally and sync directly to this user's isolated row in Supabase
@@ -783,20 +813,29 @@ export function useHealthStore() {
       skipNextSyncRef.current = true;
       setAuthUser(payload.user);
       if (payload.appState && payload.appState.profile) {
-        setState({ ...payload.appState, isAuthenticated: true });
-      } else {
-        const fresh = createFreshUserState({
-          name: payload.user.name,
-          email: payload.user.email,
-          age: 30,
-          heightCm: 175,
-          weightKg: 78,
-          targetWeightKg: 73,
-          waistCm: 86,
-          goal: 'Reducir grasa y ganar salud',
-          level: 'Intermedio',
-          location: 'Mixto',
+        setState({
+          ...payload.appState,
+          isAuthenticated: true,
+          isGuest: false,
+          subscription: normalizeSubscription(payload.appState.subscription),
         });
+      } else {
+        const fresh: AppState = {
+          ...createFreshUserState({
+            name: payload.user.name,
+            email: payload.user.email,
+            age: 30,
+            heightCm: 175,
+            weightKg: 78,
+            targetWeightKg: 73,
+            waistCm: 86,
+            goal: 'Reducir grasa y ganar salud',
+            level: 'Intermedio',
+            location: 'Mixto',
+          }),
+          isGuest: false,
+          subscription: createNewUserTrialSubscription(),
+        };
         setState(fresh);
         void syncStateToServer(fresh);
       }
@@ -1158,8 +1197,103 @@ export function useHealthStore() {
     setState(null);
   }, [authUser]);
 
+  const subscription: UserSubscription = useMemo(
+    () => normalizeSubscription(state?.subscription),
+    [state?.subscription]
+  );
+
+  const effectivePlanId = useMemo(
+    () => getEffectivePlanId(subscription),
+    [subscription]
+  );
+
+  const isGuest = Boolean(state?.isGuest || state?.profile?.id === 'user-local-1');
+
+  const mealScanQuota = useMemo(
+    () => getMealScanQuota(subscription),
+    [subscription]
+  );
+
+  const consumeMealScan = useCallback(() => {
+    setState((prev) => {
+      if (!prev) return prev;
+      const currentMonth = getCurrentYearMonth();
+      const base = normalizeSubscription(prev.subscription);
+      const nextSub: UserSubscription = {
+        ...base,
+        mealScansMonth: currentMonth,
+        mealScansUsed: base.mealScansUsed + 1,
+      };
+      const nextState: AppState = { ...prev, subscription: nextSub };
+      void saveLocalState(nextState, true);
+      return nextState;
+    });
+  }, []);
+
+  const activateTrialIfEligible = useCallback((): { ok: boolean; error?: string } => {
+    if (isGuest) {
+      return { ok: false, error: 'Crea una cuenta gratis para activar tu prueba de 7 días.' };
+    }
+    const currentSub = normalizeSubscription(state?.subscription);
+    if (currentSub.trialUsed) {
+      return { ok: false, error: 'Tu prueba gratuita de 7 días ya fue utilizada.' };
+    }
+    setState((prev) => {
+      if (!prev) return prev;
+      const nextState: AppState = {
+        ...prev,
+        subscription: createNewUserTrialSubscription(),
+      };
+      void saveLocalState(nextState, true);
+      return nextState;
+    });
+    return { ok: true };
+  }, [isGuest, state?.subscription]);
+
+  const applyVerifiedBillingResult = useCallback((res: NativeBillingResult) => {
+    if (!res.ok) return;
+    setState((prev) => {
+      if (!prev) return prev;
+      const base = normalizeSubscription(prev.subscription);
+      const productMeta = res.productId ? getPlanFromProductId(res.productId) : null;
+      const nextPlanId = res.activePlanId || productMeta?.planId || 'free';
+      const nextSub: UserSubscription =
+        nextPlanId === 'free'
+          ? {
+              ...base,
+              planId: 'free',
+              trialActive: false,
+              willRenew: false,
+              expiresAt: null,
+              lastVerifiedAt: new Date().toISOString(),
+            }
+          : {
+              ...base,
+              planId: nextPlanId,
+              billingPeriod: productMeta?.period || base.billingPeriod,
+              productId: res.productId || base.productId,
+              startedAt: base.startedAt || new Date().toISOString(),
+              expiresAt: res.expiresAt ?? base.expiresAt,
+              trialActive: false,
+              willRenew: res.willRenew ?? true,
+              storeSource: res.storeSource ?? 'apple',
+              lastVerifiedAt: new Date().toISOString(),
+            };
+      const nextState: AppState = { ...prev, subscription: nextSub };
+      void saveLocalState(nextState, true);
+      return nextState;
+    });
+  }, []);
+
   return {
     state,
+    subscription,
+    effectivePlanId,
+    isGuest,
+    mealScanQuota,
+    consumeMealScan,
+    activateTrialIfEligible,
+    applyVerifiedBillingResult,
     authUser,
     authChecking,
     syncStatus,

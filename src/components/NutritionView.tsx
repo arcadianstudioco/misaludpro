@@ -21,8 +21,10 @@ import {
   MealEntry,
   MealSlot,
   ShoppingItem,
+  SubscriptionPlanId,
   UserProfile,
 } from '../types/health';
+import { PlanFeatureKey } from '../plans';
 import { FOOD_CATALOG, FoodCatalogItem } from '../data/seedData';
 import { ProgressRing } from './ProgressRing';
 import { estimateNutritionFromFoodName, FoodEstimate } from '../utils/foodIntelligence';
@@ -54,6 +56,15 @@ interface NutritionViewProps {
   onToggleShoppingItem: (itemId: string) => void;
   onAddShoppingItem: (name: string, quantity: string, category?: string) => void;
   onExportPdf?: () => string | null;
+  mealScanQuota?: {
+    planId: SubscriptionPlanId;
+    used: number;
+    limit: number | null;
+    remaining: number | null;
+    canScan: boolean;
+  };
+  onConsumeMealScan?: () => void;
+  onRequirePlanUpgrade?: (feature: PlanFeatureKey, reason?: string) => void;
 }
 
 const MEAL_SLOTS: MealSlot[] = ['Desayuno', 'Almuerzo', 'Cena', 'Snack'];
@@ -71,6 +82,9 @@ export function NutritionView({
   onToggleShoppingItem,
   onAddShoppingItem,
   onExportPdf,
+  mealScanQuota,
+  onConsumeMealScan,
+  onRequirePlanUpgrade,
 }: NutritionViewProps) {
   const todayMeals = Array.isArray(rawTodayMeals) ? rawTodayMeals : [];
   const shoppingList = Array.isArray(rawShoppingList) ? rawShoppingList : [];
@@ -222,16 +236,36 @@ export function NutritionView({
     setShowMealModal(false);
   };
 
+  const tryOpenScanner = () => {
+    if (mealScanQuota && !mealScanQuota.canScan) {
+      onRequirePlanUpgrade?.(
+        'meal_scanner',
+        `Alcanzaste tu límite de ${mealScanQuota.limit} escaneos de comida con IA este mes. Mejora a Pro (100/mes) o Premium (ilimitado).`
+      );
+      return;
+    }
+    setShowCameraScanner(true);
+  };
+
   const handleMealPhotoScan = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+
+    if (mealScanQuota && !mealScanQuota.canScan) {
+      onRequirePlanUpgrade?.(
+        'meal_scanner',
+        `Alcanzaste tu límite de ${mealScanQuota.limit} escaneos de comida con IA este mes.`
+      );
+      return;
+    }
 
     setPhotoScanning(true);
     setPhotoScanError(null);
     setPhotoScanNote(null);
     try {
       const result = await analyzeMealPhoto(file);
+      onConsumeMealScan?.();
       setCalcName(result.name);
       setCalcPro(String(result.proteinG));
       setCalcCarbs(String(result.carbsG));
@@ -434,8 +468,8 @@ export function NutritionView({
 
         <button
           type="button"
-          onClick={() => setShowCameraScanner(true)}
-          className="apple-glass-card rounded-2xl p-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer text-center group transition-all"
+          onClick={tryOpenScanner}
+          className="apple-glass-card rounded-2xl p-3 flex flex-col items-center justify-center gap-1 cursor-pointer text-center group transition-all"
         >
           <div className="w-8 h-8 rounded-full bg-[#3FC8FF]/15 border border-[#3FC8FF]/30 flex items-center justify-center text-[#3FC8FF] group-hover:scale-105 transition-transform">
             {photoScanning ? (
@@ -447,6 +481,13 @@ export function NutritionView({
           <span className="text-xs font-semibold text-white">
             {photoScanning ? 'Analizando...' : 'Escanear IA'}
           </span>
+          {mealScanQuota && (
+            <span className="text-[9px] text-[#8E9D93]">
+              {mealScanQuota.limit === null
+                ? 'Ilimitado'
+                : `${mealScanQuota.remaining}/${mealScanQuota.limit} mes`}
+            </span>
+          )}
         </button>
 
         <button
@@ -574,8 +615,8 @@ export function NutritionView({
       </div>
 
       {/* Unified Apple Glass Modal: Registrar Comida */}
-      {showMealModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4">
+      {showMealModal && createPortal(
+        <div className="fixed inset-0 z-[120] bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4 pb-[max(1rem,env(safe-area-inset-bottom,16px))]">
           <div className="apple-glass-elevated w-full max-w-md rounded-[32px] p-5 space-y-4 max-h-[88vh] overflow-y-auto">
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-1">
@@ -821,7 +862,7 @@ export function NutritionView({
                     type="button"
                     onClick={() => {
                       setShowMealModal(false);
-                      setShowCameraScanner(true);
+                      tryOpenScanner();
                     }}
                     className="w-full min-h-[46px] rounded-2xl bg-[#74D834] text-[#081007] font-display font-bold text-xs flex items-center justify-center gap-2 cursor-pointer hover:bg-[#82E63E] transition-all"
                   >
@@ -955,6 +996,7 @@ export function NutritionView({
           <MealScannerModal
             initialSlot={selectedSlot}
             onSaveMeal={(scanned) => {
+              onConsumeMealScan?.();
               onAddMeal(scanned);
               setAddedToast(scanned.name);
               window.setTimeout(() => setAddedToast(null), 2000);

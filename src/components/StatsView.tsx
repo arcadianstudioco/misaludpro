@@ -36,8 +36,10 @@ import {
   DailyHabits,
   MealEntry,
   ProgressPhoto,
+  UserSubscription,
   WorkoutSessionLog,
 } from '../types/health';
+import { hasPlanFeature, PlanFeatureKey } from '../plans';
 import { daysAgoIso } from '../data/seedData';
 
 interface StatsViewProps {
@@ -66,6 +68,8 @@ interface StatsViewProps {
     extra?: Partial<WorkoutSessionLog>
   ) => WorkoutSessionLog;
   onDeleteSession?: (sessionId: string) => void;
+  subscription?: UserSubscription;
+  onRequireUpgrade?: (feature: PlanFeatureKey, reason?: string) => void;
 }
 
 type RangeKey = '7d' | '14d' | '30d';
@@ -92,6 +96,8 @@ export function StatsView({
   onDeletePhoto,
   onAddManualSession,
   onDeleteSession,
+  subscription,
+  onRequireUpgrade,
 }: StatsViewProps) {
   const [range, setRange] = useState<RangeKey>('7d');
   const [chartMetric, setChartMetric] = useState<'calories' | 'minutes' | 'miles'>('calories');
@@ -303,6 +309,10 @@ export function StatsView({
   }, [workoutSessions, range]);
 
   const handleRunAiDiagnosis = async () => {
+    if (subscription && !hasPlanFeature(subscription, 'ai_summary')) {
+      onRequireUpgrade?.('ai_summary');
+      return;
+    }
     setAiLoading(true);
     setAiError(null);
     try {
@@ -396,7 +406,13 @@ export function StatsView({
         </div>
         <button
           type="button"
-          onClick={() => setShowBodyModal(true)}
+          onClick={() => {
+            if (subscription && !hasPlanFeature(subscription, 'body_measurements')) {
+              onRequireUpgrade?.('body_measurements');
+              return;
+            }
+            setShowBodyModal(true);
+          }}
           className="min-h-[36px] px-3 rounded-xl bg-[#131A16] border border-white/10 text-xs font-semibold text-[#C5D0C8] hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
         >
           <Ruler className="w-3.5 h-3.5 text-[#74D834]" />
@@ -501,7 +517,13 @@ export function StatsView({
               <button
                 key={key}
                 type="button"
-                onClick={() => setRange(key)}
+                onClick={() => {
+                  if (key === '30d' && subscription && !hasPlanFeature(subscription, 'full_stats')) {
+                    onRequireUpgrade?.('full_stats');
+                    return;
+                  }
+                  setRange(key);
+                }}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
                   range === key ? 'bg-[#74D834] text-[#081007]' : 'text-[#8E9D93]'
                 }`}
