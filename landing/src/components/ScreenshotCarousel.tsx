@@ -5,12 +5,42 @@ export default function ScreenshotCarousel() {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const screenshots = [
-    { id: 1, label: 'Dashboard de Progreso', icon: '📊' },
-    { id: 2, label: 'Entrenamientos 3D', icon: '🏋️' },
-    { id: 3, label: 'Escáner de Comidas', icon: '🍎' },
-    { id: 4, label: 'Seguimiento GPS', icon: '🗺️' },
-    { id: 5, label: 'Métricas de Salud', icon: '❤️' },
-    { id: 6, label: 'Comunidad', icon: '👥' },
+    { 
+      id: 1, 
+      label: 'Tu Resumen Diario', 
+      description: 'Dashboard con todas tus métricas en un solo lugar',
+      src: '/01. Mi Salud Pro_ Tu Resumen Diario.webp'
+    },
+    { 
+      id: 2, 
+      label: 'Entrena a tu Ritmo', 
+      description: 'Rutinas personalizadas con guías de entrenamiento',
+      src: '/02. Mi Salud Pro_ Entrena a tu ritmo.webp'
+    },
+    { 
+      id: 3, 
+      label: 'Controla tu Progreso', 
+      description: 'Seguimiento completo de medidas y estadísticas',
+      src: '/04. Mi Salud Pro_ Controla Tu Progreso.webp'
+    },
+    { 
+      id: 4, 
+      label: 'Tu Bienestar', 
+      description: 'Hábitos diarios y recordatorios personalizados',
+      src: '/05. Mi Salud Pro_ Tu bienestar en tus manos.webp'
+    },
+    { 
+      id: 5, 
+      label: 'Corre y Supera Límites', 
+      description: 'Entrenamientos al aire libre con GPS integrado',
+      src: '/06. Mi Salud Pro_ Corre y supera límites.webp'
+    },
+    { 
+      id: 6, 
+      label: 'Logra y Gana', 
+      description: 'Badges y logros para motivarte en tu camino',
+      src: '/07. Mi Salud Pro_ Logra y Gana.webp'
+    },
   ];
 
   const next = () => {
@@ -22,40 +52,62 @@ export default function ScreenshotCarousel() {
   };
 
   return (
-    <section id="gallery" className="py-20 sm:py-32">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="gallery" className="py-20 sm:py-32 bg-gradient-to-b from-[#0A0D0B] via-[#0A0D0B]/95 to-[#0A0D0B]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center mb-16">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
-            Galería de la App
+            Galería de Pantallas
           </h2>
           <p className="text-lg text-[#A8AFA8]">
-            Explora todas las funcionalidades de Mi Salud Pro
+            Descubre todas las funcionalidades de Mi Salud Pro
           </p>
         </div>
 
         {/* Carousel Container */}
         <div className="relative">
-          <div className="overflow-hidden rounded-2xl bg-gradient-to-b from-[#74D834]/10 to-[#0A0D0B]/50 border border-[#74D834]/20 p-8 sm:p-12 min-h-96">
+          <div className="overflow-hidden rounded-3xl bg-gradient-to-b from-[#74D834]/10 via-[#1a1d19] to-[#0A0D0B]/50 border border-[#74D834]/20 p-6 sm:p-8 lg:p-12">
             {/* Current Screenshot */}
-            <div className="flex flex-col items-center justify-center h-80">
-              <div className="text-7xl mb-4">{screenshots[currentIndex].icon}</div>
-              <h3 className="text-2xl font-bold text-white text-center">
-                {screenshots[currentIndex].label}
-              </h3>
-              <p className="text-[#A8AFA8] mt-2 text-center text-sm">
-                Pantalla {currentIndex + 1} de {screenshots.length}
-              </p>
+            <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12">
+              {/* Screenshot Image */}
+              <div className="flex-1 flex items-center justify-center">
+                <div className="relative w-full max-w-sm">
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#74D834]/20 to-transparent rounded-3xl blur-2xl" />
+                  <img
+                    key={screenshots[currentIndex].src}
+                    src={screenshots[currentIndex].src}
+                    alt={screenshots[currentIndex].label}
+                    className="relative w-full h-auto rounded-2xl shadow-2xl border border-[#74D834]/30 object-cover animate-fade-in-up"
+                    style={{ maxHeight: '600px' }}
+                  />
+                </div>
+              </div>
+
+              {/* Screenshot Info */}
+              <div className="flex-1 text-center lg:text-left">
+                <h3 className="text-3xl sm:text-4xl font-bold text-white mb-3">
+                  {screenshots[currentIndex].label}
+                </h3>
+                <p className="text-lg text-[#A8AFA8] mb-6 leading-relaxed">
+                  {screenshots[currentIndex].description}
+                </p>
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#74D834]/10 border border-[#74D834]/30">
+                  <span className="text-sm font-medium text-[#74D834]">
+                    Pantalla {currentIndex + 1} de {screenshots.length}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
 
           {/* Navigation Buttons */}
-          <div className="flex items-center justify-center gap-4 mt-8">
+          <div className="flex items-center justify-between mt-8 lg:mt-12">
             <button
               onClick={prev}
-              className="p-3 rounded-full bg-[#74D834]/10 border border-[#74D834]/30 text-[#74D834] hover:bg-[#74D834]/20 transition-all duration-200"
+              className="p-3 rounded-full bg-[#74D834]/10 border border-[#74D834]/30 text-[#74D834] hover:bg-[#74D834]/20 hover:border-[#74D834]/50 transition-all duration-200 group"
+              aria-label="Pantalla anterior"
             >
-              <ChevronLeft size={24} />
+              <ChevronLeft size={24} className="group-hover:scale-110 transition-transform" />
             </button>
 
             {/* Indicators */}
@@ -64,38 +116,48 @@ export default function ScreenshotCarousel() {
                 <button
                   key={idx}
                   onClick={() => setCurrentIndex(idx)}
-                  className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                    idx === currentIndex ? 'bg-[#74D834] w-6' : 'bg-[#74D834]/30'
+                  className={`transition-all duration-300 rounded-full ${
+                    idx === currentIndex 
+                      ? 'bg-[#74D834] w-8 h-3' 
+                      : 'bg-[#74D834]/30 w-2 h-2 hover:bg-[#74D834]/50'
                   }`}
+                  aria-label={`Ir a pantalla ${idx + 1}`}
                 />
               ))}
             </div>
 
             <button
               onClick={next}
-              className="p-3 rounded-full bg-[#74D834]/10 border border-[#74D834]/30 text-[#74D834] hover:bg-[#74D834]/20 transition-all duration-200"
+              className="p-3 rounded-full bg-[#74D834]/10 border border-[#74D834]/30 text-[#74D834] hover:bg-[#74D834]/20 hover:border-[#74D834]/50 transition-all duration-200 group"
+              aria-label="Siguiente pantalla"
             >
-              <ChevronRight size={24} />
+              <ChevronRight size={24} className="group-hover:scale-110 transition-transform" />
             </button>
           </div>
-        </div>
 
-        {/* Thumbnail Strip */}
-        <div className="mt-12 overflow-x-auto">
-          <div className="flex gap-4 pb-4">
-            {screenshots.map((screenshot, idx) => (
-              <button
-                key={screenshot.id}
-                onClick={() => setCurrentIndex(idx)}
-                className={`flex-shrink-0 w-20 h-20 rounded-lg flex items-center justify-center text-3xl transition-all duration-200 ${
-                  idx === currentIndex
-                    ? 'bg-[#74D834]/20 border-2 border-[#74D834] ring-2 ring-[#74D834]/30'
-                    : 'bg-[#0A0D0B]/50 border border-[#74D834]/10 hover:border-[#74D834]/30'
-                }`}
-              >
-                {screenshot.icon}
-              </button>
-            ))}
+          {/* Thumbnail Strip */}
+          <div className="mt-12 overflow-x-auto">
+            <div className="flex gap-3 pb-4 px-2">
+              {screenshots.map((screenshot, idx) => (
+                <button
+                  key={screenshot.id}
+                  onClick={() => setCurrentIndex(idx)}
+                  className={`flex-shrink-0 relative rounded-lg overflow-hidden transition-all duration-300 group ${
+                    idx === currentIndex
+                      ? 'ring-2 ring-[#74D834] ring-offset-2 ring-offset-[#0A0D0B] h-24 w-16'
+                      : 'h-20 w-14 opacity-60 hover:opacity-100'
+                  }`}
+                  aria-label={`Ir a ${screenshot.label}`}
+                >
+                  <img
+                    src={screenshot.src}
+                    alt={screenshot.label}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                  />
+                  <div className={`absolute inset-0 ${idx === currentIndex ? 'bg-[#74D834]/5' : 'bg-black/30'}`} />
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
