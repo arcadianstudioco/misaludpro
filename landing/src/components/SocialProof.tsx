@@ -27,7 +27,7 @@ export default function SocialProof() {
   ];
 
   return (
-    <section className="relative py-20 sm:py-32 overflow-hidden bg-[#0A0D0B]">
+    <section className="relative py-20 sm:py-32 overflow-hidden bg-[#0A0D0B]" id="testimonials">
       {/* Background gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-[#1a1d19]/20 via-transparent to-transparent pointer-events-none" />
 
@@ -79,6 +79,7 @@ export default function SocialProof() {
                   <img
                     src={testimonial.avatar}
                     alt={testimonial.name}
+                    loading="lazy"
                     className="w-12 h-12 rounded-full object-cover"
                   />
                   <div>

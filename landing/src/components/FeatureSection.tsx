@@ -18,7 +18,7 @@ export default function FeatureSection({
   const isLeft = layout === 'left';
 
   return (
-    <section className="relative py-20 sm:py-32 overflow-hidden bg-[#0A0D0B]">
+    <section className="relative py-20 sm:py-32 overflow-hidden bg-[#0A0D0B]" id="features">
       {/* Subtle background gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-[#1a1d19]/30 via-transparent to-transparent pointer-events-none" />
 
@@ -59,6 +59,7 @@ export default function FeatureSection({
             <img
               src={imageUrl}
               alt={imageAlt}
+              loading="lazy"
               className="relative w-full h-full object-cover rounded-3xl shadow-2xl group-hover:scale-105 transition-transform duration-500"
             />
           </div>

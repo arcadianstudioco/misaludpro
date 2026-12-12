@@ -1,6 +1,6 @@
 export default function Hero() {
   return (
-    <section className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
+    <section className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20" id="hero">
       {/* Premium animated background */}
       <div className="absolute inset-0">
         {/* Base dark gradient */}
@@ -56,6 +56,7 @@ export default function Hero() {
             <img 
               src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80"
               alt="Deportista entrenando"
+              loading="eager"
               className="relative w-full h-full object-cover rounded-3xl shadow-2xl group-hover:scale-105 transition-transform duration-500"
             />
           </div>
