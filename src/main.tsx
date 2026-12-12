@@ -1,5 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
+import Landing from './pages/Landing.tsx';
 import './index.css';
 
 if (typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent)) {
@@ -19,4 +20,8 @@ console.error = (...args: unknown[]) => {
   }
 };
 
-createRoot(document.getElementById('root')!).render(<App />);
+// Simple routing: show Landing if url contains /landing, otherwise show App
+const isLanding = window.location.pathname.includes('/landing');
+const content = isLanding ? <Landing /> : <App />;
+
+createRoot(document.getElementById('root')!).render(content);
