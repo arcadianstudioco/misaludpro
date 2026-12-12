@@ -25,22 +25,25 @@ export default function Testimonials() {
   ];
 
   return (
-    <section id="testimonials" className="py-20 sm:py-32 bg-gradient-to-b from-[#0A0D0B]/50 to-[#0A0D0B]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="testimonials" className="py-20 sm:py-32 bg-gradient-to-b from-[#0A0D0B] via-[#0A0D0B]/95 to-[#0A0D0B] relative overflow-hidden">
+      {/* Decorative elements */}
+      <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-[#74D834]/10 to-transparent rounded-full blur-3xl opacity-50" />
+      
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="text-center mb-16 sm:mb-20">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
+        <div className="text-center mb-20">
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-4">
             Historias de Transformación
           </h2>
-          <p className="text-lg text-[#A8AFA8] max-w-2xl mx-auto">
+          <p className="text-lg sm:text-xl text-[#A8AFA8] max-w-3xl mx-auto leading-relaxed">
             Descubre cómo miles de usuarios han transformado su vida con Mi Salud Pro
           </p>
         </div>
 
         {/* Testimonials Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
           {testimonials.map((testimonial, idx) => (
-            <div key={idx} className="animate-fade-in-up" style={{ animationDelay: `${idx * 100}ms` }}>
+            <div key={idx} className="animate-fade-in-up" style={{ animationDelay: `${idx * 150}ms` }}>
               <TestimonialCard
                 quote={testimonial.quote}
                 author={testimonial.author}
@@ -51,19 +54,19 @@ export default function Testimonials() {
         </div>
 
         {/* Social Proof Stats */}
-        <div className="mt-16 sm:mt-20 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 pt-20 border-t border-[#74D834]/10">
           {[
-            { number: '50K+', label: 'Descargas' },
+            { number: '500K+', label: 'Descargas' },
             { number: '4.9★', label: 'Calificación' },
             { number: '95%', label: 'Retención' },
             { number: '24/7', label: 'Soporte' },
           ].map((stat, idx) => (
             <div
               key={idx}
-              className="text-center p-6 rounded-xl bg-[#0A0D0B]/50 border border-[#74D834]/10"
+              className="text-center p-8 rounded-2xl bg-gradient-to-br from-[#1a1d19]/60 via-[#0A0D0B]/80 to-[#0A0D0B] border border-[#74D834]/15 hover:border-[#74D834]/40 transition-all duration-300 backdrop-blur-sm group"
             >
-              <p className="text-2xl sm:text-3xl font-bold text-[#74D834] mb-2">{stat.number}</p>
-              <p className="text-xs sm:text-sm text-[#A8AFA8]">{stat.label}</p>
+              <p className="text-3xl sm:text-4xl font-bold text-[#74D834] mb-2 group-hover:scale-110 transition-transform duration-300">{stat.number}</p>
+              <p className="text-xs sm:text-sm text-[#A8AFA8] group-hover:text-[#C8CFC8] transition-colors">{stat.label}</p>
             </div>
           ))}
         </div>

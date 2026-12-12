@@ -52,27 +52,30 @@ export default function ScreenshotCarousel() {
   };
 
   return (
-    <section id="gallery" className="py-20 sm:py-32 bg-gradient-to-b from-[#0A0D0B] via-[#0A0D0B]/95 to-[#0A0D0B]">
+    <section id="gallery" className="py-20 sm:py-32 bg-gradient-to-b from-[#0A0D0B] via-[#0A0D0B]/95 to-[#0A0D0B] relative overflow-hidden">
+      {/* Decorative background elements */}
+      <div className="absolute top-20 right-0 w-96 h-96 bg-gradient-to-bl from-[#74D834]/10 to-transparent rounded-full blur-3xl" />
+      
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
+        <div className="text-center mb-20">
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-4">
             Galería de Pantallas
           </h2>
-          <p className="text-lg text-[#A8AFA8]">
+          <p className="text-lg sm:text-xl text-[#A8AFA8]">
             Descubre todas las funcionalidades de Mi Salud Pro
           </p>
         </div>
 
         {/* Carousel Container */}
         <div className="relative">
-          <div className="overflow-hidden rounded-3xl bg-gradient-to-b from-[#74D834]/10 via-[#1a1d19] to-[#0A0D0B]/50 border border-[#74D834]/20 p-6 sm:p-8 lg:p-12">
+          <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#1a1d19]/80 via-[#0A0D0B]/90 to-[#0A0D0B] border border-[#74D834]/20 backdrop-blur-xl p-8 sm:p-12 lg:p-16 shadow-2xl">
             {/* Current Screenshot */}
-            <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12">
+            <div className="flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
               {/* Screenshot Image */}
               <div className="flex-1 flex items-center justify-center">
                 <div className="relative w-full max-w-sm">
-                  <div className="absolute inset-0 bg-gradient-to-br from-[#74D834]/20 to-transparent rounded-3xl blur-2xl" />
+                  <div className="absolute -inset-4 bg-gradient-to-br from-[#74D834]/20 via-transparent to-transparent rounded-3xl blur-2xl" />
                   <img
                     key={screenshots[currentIndex].src}
                     src={screenshots[currentIndex].src}
@@ -84,16 +87,18 @@ export default function ScreenshotCarousel() {
               </div>
 
               {/* Screenshot Info */}
-              <div className="flex-1 text-center lg:text-left">
-                <h3 className="text-3xl sm:text-4xl font-bold text-white mb-3">
-                  {screenshots[currentIndex].label}
-                </h3>
-                <p className="text-lg text-[#A8AFA8] mb-6 leading-relaxed">
-                  {screenshots[currentIndex].description}
-                </p>
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#74D834]/10 border border-[#74D834]/30">
-                  <span className="text-sm font-medium text-[#74D834]">
-                    Pantalla {currentIndex + 1} de {screenshots.length}
+              <div className="flex-1 text-center lg:text-left space-y-6">
+                <div>
+                  <h3 className="text-4xl sm:text-5xl font-bold text-white mb-4">
+                    {screenshots[currentIndex].label}
+                  </h3>
+                  <p className="text-lg sm:text-lg text-[#A8AFA8] leading-relaxed">
+                    {screenshots[currentIndex].description}
+                  </p>
+                </div>
+                <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-[#74D834]/10 to-[#74D834]/5 border border-[#74D834]/30 backdrop-blur-sm">
+                  <span className="text-sm font-bold text-[#74D834]">
+                    {currentIndex + 1} / {screenshots.length}
                   </span>
                 </div>
               </div>
@@ -101,25 +106,25 @@ export default function ScreenshotCarousel() {
           </div>
 
           {/* Navigation Buttons */}
-          <div className="flex items-center justify-between mt-8 lg:mt-12">
+          <div className="flex items-center justify-between mt-12 lg:mt-16">
             <button
               onClick={prev}
-              className="p-3 rounded-full bg-[#74D834]/10 border border-[#74D834]/30 text-[#74D834] hover:bg-[#74D834]/20 hover:border-[#74D834]/50 transition-all duration-200 group"
+              className="p-4 rounded-full bg-gradient-to-br from-[#74D834]/20 to-[#74D834]/10 border border-[#74D834]/30 text-[#74D834] hover:from-[#74D834]/30 hover:to-[#74D834]/20 hover:border-[#74D834]/50 transition-all duration-300 group shadow-lg"
               aria-label="Pantalla anterior"
             >
-              <ChevronLeft size={24} className="group-hover:scale-110 transition-transform" />
+              <ChevronLeft size={28} className="group-hover:scale-125 transition-transform" />
             </button>
 
             {/* Indicators */}
-            <div className="flex gap-2">
+            <div className="flex gap-3">
               {screenshots.map((_, idx) => (
                 <button
                   key={idx}
                   onClick={() => setCurrentIndex(idx)}
-                  className={`transition-all duration-300 rounded-full ${
+                  className={`transition-all duration-300 rounded-full cursor-pointer ${
                     idx === currentIndex 
-                      ? 'bg-[#74D834] w-8 h-3' 
-                      : 'bg-[#74D834]/30 w-2 h-2 hover:bg-[#74D834]/50'
+                      ? 'bg-[#74D834] w-10 h-3 shadow-lg' 
+                      : 'bg-[#74D834]/30 w-3 h-3 hover:bg-[#74D834]/60'
                   }`}
                   aria-label={`Ir a pantalla ${idx + 1}`}
                 />
@@ -128,33 +133,33 @@ export default function ScreenshotCarousel() {
 
             <button
               onClick={next}
-              className="p-3 rounded-full bg-[#74D834]/10 border border-[#74D834]/30 text-[#74D834] hover:bg-[#74D834]/20 hover:border-[#74D834]/50 transition-all duration-200 group"
+              className="p-4 rounded-full bg-gradient-to-br from-[#74D834]/20 to-[#74D834]/10 border border-[#74D834]/30 text-[#74D834] hover:from-[#74D834]/30 hover:to-[#74D834]/20 hover:border-[#74D834]/50 transition-all duration-300 group shadow-lg"
               aria-label="Siguiente pantalla"
             >
-              <ChevronRight size={24} className="group-hover:scale-110 transition-transform" />
+              <ChevronRight size={28} className="group-hover:scale-125 transition-transform" />
             </button>
           </div>
 
           {/* Thumbnail Strip */}
-          <div className="mt-12 overflow-x-auto">
-            <div className="flex gap-3 pb-4 px-2">
+          <div className="mt-16 overflow-x-auto pb-4">
+            <div className="flex gap-4 px-2">
               {screenshots.map((screenshot, idx) => (
                 <button
                   key={screenshot.id}
                   onClick={() => setCurrentIndex(idx)}
                   className={`flex-shrink-0 relative rounded-lg overflow-hidden transition-all duration-300 group ${
                     idx === currentIndex
-                      ? 'ring-2 ring-[#74D834] ring-offset-2 ring-offset-[#0A0D0B] h-24 w-16'
-                      : 'h-20 w-14 opacity-60 hover:opacity-100'
+                      ? 'ring-3 ring-[#74D834] ring-offset-2 ring-offset-[#0A0D0B] h-28 w-20 shadow-lg'
+                      : 'h-24 w-18 opacity-60 hover:opacity-100'
                   }`}
                   aria-label={`Ir a ${screenshot.label}`}
                 >
                   <img
                     src={screenshot.src}
                     alt={screenshot.label}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform"
                   />
-                  <div className={`absolute inset-0 ${idx === currentIndex ? 'bg-[#74D834]/5' : 'bg-black/30'}`} />
+                  <div className={`absolute inset-0 ${idx === currentIndex ? 'bg-[#74D834]/5' : 'bg-black/40 group-hover:bg-black/20'} transition-colors`} />
                 </button>
               ))}
             </div>

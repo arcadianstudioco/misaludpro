@@ -45,21 +45,24 @@ export default function FAQSection() {
   ];
 
   return (
-    <section id="faq" className="py-20 sm:py-32">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="faq" className="py-20 sm:py-32 bg-gradient-to-b from-[#0A0D0B] to-[#0A0D0B] relative overflow-hidden">
+      {/* Decorative element */}
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-[#74D834]/10 to-transparent rounded-full blur-3xl opacity-50" />
+      
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="text-center mb-16 sm:mb-20">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
+        <div className="text-center mb-20">
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-4">
             Preguntas Frecuentes
           </h2>
-          <p className="text-lg text-[#A8AFA8]">
+          <p className="text-lg sm:text-xl text-[#A8AFA8]">
             Resuelve tus dudas sobre Mi Salud Pro
           </p>
         </div>
 
         {/* FAQ Accordion */}
-        <div className="rounded-2xl bg-[#0A0D0B]/50 border border-[#74D834]/10 overflow-hidden backdrop-blur-md">
-          <div className="p-6 sm:p-8">
+        <div className="rounded-2xl bg-gradient-to-br from-[#1a1d19]/60 via-[#0A0D0B]/80 to-[#0A0D0B] border border-[#74D834]/20 overflow-hidden backdrop-blur-xl shadow-xl">
+          <div className="p-6 sm:p-10 space-y-2">
             {faqs.map((faq, idx) => (
               <FAQAccordion key={idx} question={faq.question} answer={faq.answer} />
             ))}
@@ -67,11 +70,11 @@ export default function FAQSection() {
         </div>
 
         {/* Contact CTA */}
-        <div className="mt-12 text-center">
-          <p className="text-[#A8AFA8] mb-4">¿No encuentras lo que buscas?</p>
+        <div className="mt-16 text-center">
+          <p className="text-[#A8AFA8] mb-6">¿No encuentras lo que buscas?</p>
           <a
             href="mailto:support@misaludpro.com"
-            className="inline-block px-8 py-3 bg-[#74D834]/10 border border-[#74D834]/50 text-[#74D834] rounded-lg font-semibold hover:bg-[#74D834]/20 hover:border-[#74D834] transition-all duration-200"
+            className="inline-block px-8 py-4 bg-gradient-to-br from-[#74D834]/20 to-[#74D834]/10 border border-[#74D834]/40 text-[#74D834] rounded-xl font-semibold hover:from-[#74D834]/30 hover:to-[#74D834]/20 hover:border-[#74D834]/60 transition-all duration-300 backdrop-blur-sm"
           >
             Contáctanos
           </a>

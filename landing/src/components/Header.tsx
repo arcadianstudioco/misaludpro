@@ -12,14 +12,16 @@ export default function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-[#0A0D0B]/95 backdrop-blur-md border-b border-[#74D834]/10">
+    <header className="sticky top-0 z-50 bg-gradient-to-r from-[#0A0D0B]/95 to-[#0A0D0B]/90 backdrop-blur-xl border-b border-[#74D834]/20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[#74D834] flex items-center justify-center">
-              <span className="text-[#0A0D0B] font-bold text-sm">MSP</span>
-            </div>
+          <div className="flex items-center gap-3">
+            <img 
+              src="/icon.png" 
+              alt="Mi Salud Pro" 
+              className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl"
+            />
             <span className="font-bold text-white text-lg hidden sm:inline">Mi Salud Pro</span>
           </div>
 
