@@ -6,9 +6,8 @@ export default function Header() {
 
   const navLinks = [
     { label: 'Características', href: '#features' },
-    { label: 'Galería', href: '#gallery' },
-    { label: 'Testimonios', href: '#testimonials' },
-    { label: 'FAQ', href: '#faq' },
+    { label: 'Testimonio', href: '#testimonials' },
+    { label: 'Blog', href: '#blog' },
   ];
 
   return (

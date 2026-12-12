@@ -1,4 +1,4 @@
-import { Github, Twitter, Instagram, Linkedin, Mail } from 'lucide-react';
+import { Twitter, Instagram, Linkedin, Mail } from 'lucide-react';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -33,18 +33,13 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#gallery" className="text-[#A8AFA8] hover:text-[#74D834] transition-colors duration-300">
-                  Galería
-                </a>
-              </li>
-              <li>
                 <a href="#testimonials" className="text-[#A8AFA8] hover:text-[#74D834] transition-colors duration-300">
                   Testimonios
                 </a>
               </li>
               <li>
-                <a href="#faq" className="text-[#A8AFA8] hover:text-[#74D834] transition-colors duration-300">
-                  FAQ
+                <a href="#" className="text-[#A8AFA8] hover:text-[#74D834] transition-colors duration-300">
+                  Blog
                 </a>
               </li>
             </ul>
@@ -61,17 +56,7 @@ export default function Footer() {
               </li>
               <li>
                 <a href="#" className="text-[#A8AFA8] hover:text-[#74D834] transition-colors duration-300">
-                  Blog
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-[#A8AFA8] hover:text-[#74D834] transition-colors duration-300">
                   Contacto
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-[#A8AFA8] hover:text-[#74D834] transition-colors duration-300">
-                  Carrera
                 </a>
               </li>
             </ul>
@@ -91,16 +76,6 @@ export default function Footer() {
                   Términos
                 </a>
               </li>
-              <li>
-                <a href="#" className="text-[#A8AFA8] hover:text-[#74D834] transition-colors duration-300">
-                  Cookies
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-[#A8AFA8] hover:text-[#74D834] transition-colors duration-300">
-                  Licencia
-                </a>
-              </li>
             </ul>
           </div>
         </div>
@@ -112,40 +87,55 @@ export default function Footer() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-8">
           {/* Copyright */}
           <div className="text-center sm:text-left text-sm text-[#A8AFA8]">
-            <p>&copy; {currentYear} Mi Salud Pro. Todos los derechos reservados.</p>
+            <p>&copy; {currentYear} Mi Salud Pro. Todos los derechos reservados. | Contacto: info@misaludpro.com</p>
           </div>
 
           {/* Social Links */}
           <div className="flex items-center gap-3">
             <a
               href="#"
+              target="_blank"
+              rel="noopener noreferrer"
               className="p-3 rounded-lg bg-gradient-to-br from-[#74D834]/20 to-[#74D834]/10 text-[#74D834] hover:from-[#74D834]/30 hover:to-[#74D834]/20 transition-all duration-300 backdrop-blur-sm border border-[#74D834]/20"
+              title="Twitter/X"
             >
               <Twitter size={20} />
             </a>
             <a
               href="#"
+              target="_blank"
+              rel="noopener noreferrer"
               className="p-3 rounded-lg bg-gradient-to-br from-[#74D834]/20 to-[#74D834]/10 text-[#74D834] hover:from-[#74D834]/30 hover:to-[#74D834]/20 transition-all duration-300 backdrop-blur-sm border border-[#74D834]/20"
+              title="Instagram"
             >
               <Instagram size={20} />
             </a>
             <a
               href="#"
+              target="_blank"
+              rel="noopener noreferrer"
               className="p-3 rounded-lg bg-gradient-to-br from-[#74D834]/20 to-[#74D834]/10 text-[#74D834] hover:from-[#74D834]/30 hover:to-[#74D834]/20 transition-all duration-300 backdrop-blur-sm border border-[#74D834]/20"
+              title="TikTok"
+            >
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.68v13.67a2.4 2.4 0 1 1-4.8-2.4A2.4 2.4 0 0 1 8.95 13h3.61V9.41a6.47 6.47 0 0 0-9.86 1.326A6.48 6.48 0 0 0 5.07 19.9M23 0v5.5A5.5 5.5 0 0 1 17.5 11h-5.5v4.75a4 4 0 1 1-8-4V0Z" />
+              </svg>
+            </a>
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-3 rounded-lg bg-gradient-to-br from-[#74D834]/20 to-[#74D834]/10 text-[#74D834] hover:from-[#74D834]/30 hover:to-[#74D834]/20 transition-all duration-300 backdrop-blur-sm border border-[#74D834]/20"
+              title="LinkedIn"
             >
               <Linkedin size={20} />
             </a>
             <a
               href="mailto:info@misaludpro.com"
               className="p-3 rounded-lg bg-gradient-to-br from-[#74D834]/20 to-[#74D834]/10 text-[#74D834] hover:from-[#74D834]/30 hover:to-[#74D834]/20 transition-all duration-300 backdrop-blur-sm border border-[#74D834]/20"
+              title="Email"
             >
               <Mail size={20} />
-            </a>
-            <a
-              href="#"
-              className="p-3 rounded-lg bg-gradient-to-br from-[#74D834]/20 to-[#74D834]/10 text-[#74D834] hover:from-[#74D834]/30 hover:to-[#74D834]/20 transition-all duration-300 backdrop-blur-sm border border-[#74D834]/20"
-            >
-              <Github size={20} />
             </a>
           </div>
         </div>
