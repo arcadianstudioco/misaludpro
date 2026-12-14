@@ -401,15 +401,14 @@ export function WelcomeScreen({
           <div className="flex items-start gap-2 text-[#FBBF24] font-semibold">
             <Info className="w-4 h-4 shrink-0 mt-0.5" />
             <span>
-              Configura las credenciales de{' '}
-              {oauthSetupNotice.provider === 'google' ? 'Google OAuth' : 'Sign in with Apple'} para
-              activar este botón en producción
+              {oauthSetupNotice.provider === 'google' ? 'Google' : 'Apple'} aún no está habilitado
+              en Supabase
             </span>
           </div>
           <p className="text-[#9AA89E] leading-relaxed">
             {oauthSetupNotice.provider === 'google'
-              ? 'Define GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET en las variables de entorno y registra la URL de redirección:'
-              : 'Define APPLE_CLIENT_ID (Service ID) en las variables de entorno y registra el Return URL:'}
+              ? 'Activa el proveedor Google en Supabase (Authentication → Providers → Google) con tu Client ID/Secret y usa este Redirect URI. Mientras tanto puedes entrar con correo y contraseña o como invitado.'
+              : 'Activa el proveedor Apple en Supabase (Authentication → Providers → Apple) y registra este Return URL. Mientras tanto puedes entrar con correo y contraseña o como invitado.'}
           </p>
           <p className="font-mono-nums text-[10px] text-[#74D834] break-all bg-[#0D120F] px-2 py-1.5 rounded-lg border border-white/8">
             {oauthSetupNotice.callbackUrl}

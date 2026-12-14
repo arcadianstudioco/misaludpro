@@ -142,19 +142,48 @@ export async function supabaseSignInWithOAuth(
   redirectTo?: string
 ): Promise<{ ok: boolean; url?: string; error?: string }> {
   const client = getSupabaseClient();
-  if (!client) return { ok: false, error: 'Supabase no está configurado.' };
+  const { url, anonKey } = getSavedSupabaseConfig();
+  if (!client || !url || !anonKey) {
+    return { ok: false, error: 'Supabase no está configurado.' };
+  }
 
   try {
+    // Verificar primero en /auth/v1/settings si el proveedor OAuth está habilitado en Supabase
+    // para evitar redirigir el WebView a una pantalla negra con JSON 400.
+    try {
+      const settingsRes = await fetch(`${url}/auth/v1/settings`, {
+        headers: { apikey: anonKey },
+      });
+      if (settingsRes.ok) {
+        const settings = (await settingsRes.json()) as {
+          external?: Record<string, boolean>;
+        };
+        if (settings?.external && settings.external[provider] === false) {
+          return {
+            ok: false,
+            error: `Unsupported provider: ${provider} is not enabled`,
+          };
+        }
+      }
+    } catch {
+      // Si falla la comprobación previa de red, continuamos con el flujo normal
+    }
+
     const redirect = redirectTo || window.location.origin;
     const { data, error } = await client.auth.signInWithOAuth({
       provider,
       options: {
         redirectTo: redirect,
-        skipBrowserRedirect: false,
+        skipBrowserRedirect: true,
       },
     });
 
     if (error) return { ok: false, error: error.message };
+    if (!data?.url) {
+      return { ok: false, error: 'No se pudo obtener la URL de autenticación.' };
+    }
+
+    window.location.assign(data.url);
     return { ok: true, url: data.url };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Error al iniciar OAuth con Supabase' };
