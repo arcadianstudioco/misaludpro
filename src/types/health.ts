@@ -118,6 +118,7 @@ export interface WorkoutSessionLog {
   isOutdoor?: boolean;
   activityType?: OutdoorActivityType;
   distanceMiles?: number;
+  steps?: number;
   activeCalories?: number;
   totalCalories?: number;
   altitudeFeet?: number;

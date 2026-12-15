@@ -9,7 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { OutdoorActivityType, WorkoutSessionLog } from '../types/health';
-import { formatPacePerMile, formatStopwatchDuration } from '../utils/gpsMath';
+import { estimateStepsFromSessions, formatPacePerMile, formatStopwatchDuration } from '../utils/gpsMath';
 import { WorkoutSummaryAppleCard } from './WorkoutSummaryAppleCard';
 
 export type SessionFilter = 'todos' | 'entrenamiento' | 'caminar' | 'correr';
@@ -77,16 +77,7 @@ function classifySession(s: WorkoutSessionLog): 'correr' | 'caminar' | 'entrenam
   return 'entrenamiento';
 }
 
-export function estimateStepsFromSessions(sessions: WorkoutSessionLog[]): number {
-  return sessions.reduce((acc, s) => {
-    const miles = Number(s.distanceMiles) || 0;
-    if (miles > 0) {
-      return acc + Math.round(miles * 2100);
-    }
-    const mins = Math.round((Number(s.durationSec) || 0) / 60);
-    return acc + mins * 65;
-  }, 0);
-}
+export { estimateStepsFromSessions };
 
 export function SessionsModal({
   sessions,

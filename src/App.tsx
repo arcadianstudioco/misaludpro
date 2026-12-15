@@ -336,7 +336,9 @@ export default function App() {
   useEffect(() => {
     if (!state || !state.isAuthenticated) return;
     if (!hasPlanFeature(subscription, 'ios_widget')) return;
-    const todaySessions = state.workoutSessions.filter((s) => s.completedAt === today);
+    const todaySessions = state.workoutSessions.filter(
+      (s) => (s.completedAt || '').slice(0, 10) === today
+    );
     const stepsToday = estimateStepsFromSessions(todaySessions);
     const milesToday = Number(
       todaySessions.reduce((acc, s) => acc + (Number(s.distanceMiles) || 0), 0).toFixed(2)
@@ -547,6 +549,7 @@ export default function App() {
               routines={state.routines}
               sessions={state.workoutSessions}
               userWeightKg={currentWeightKg}
+              userHeightCm={state.profile.heightCm}
               autoLaunchOutdoor={autoLaunchOutdoor}
               onClearAutoLaunch={() => setAutoLaunchOutdoor(null)}
               onCompleteSession={completeWorkoutSession}

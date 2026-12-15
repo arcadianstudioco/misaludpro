@@ -12,6 +12,7 @@ import { RouteMapView } from './RouteMapView';
 import {
   computeAltitudeGainFeet,
   estimateCalories,
+  estimateStepsForOutdoor,
   formatPacePerKm,
   formatPacePerMile,
   formatSpanishDateRange,
@@ -23,6 +24,7 @@ import {
 
 interface OutdoorRunTrackerProps {
   userWeightKg: number;
+  userHeightCm?: number;
   initialActivity?: OutdoorActivityType;
   onClose: () => void;
   onSaveSession: (
@@ -37,6 +39,7 @@ interface OutdoorRunTrackerProps {
 
 export function OutdoorRunTracker({
   userWeightKg,
+  userHeightCm = 172,
   initialActivity = 'Carrera al aire libre',
   onClose,
   onSaveSession,
@@ -171,6 +174,11 @@ export function OutdoorRunTracker({
     [activity, elapsedSec, distanceMiles, userWeightKg]
   );
 
+  const liveSteps = useMemo(
+    () => estimateStepsForOutdoor(activity, distanceMeters, elapsedSec, userHeightCm),
+    [activity, distanceMeters, elapsedSec, userHeightCm]
+  );
+
   const altitudeFeet = useMemo(
     () => computeAltitudeGainFeet(routePoints),
     [routePoints]
@@ -193,6 +201,7 @@ export function OutdoorRunTracker({
     const startMs = startTimestampRef.current || endMs - elapsedSec * 1000;
     const finalDur = Math.max(15, elapsedSec);
     const finalMiles = Number(distanceMiles.toFixed(2));
+    const finalSteps = estimateStepsForOutdoor(activity, distanceMeters, finalDur, userHeightCm);
     const finalCal = estimateCalories(activity, finalDur, finalMiles, userWeightKg);
     const finalAlt = computeAltitudeGainFeet(routePoints);
     const finalPace = formatPacePerMile(finalDur, finalMiles);
@@ -206,6 +215,7 @@ export function OutdoorRunTracker({
         isOutdoor: true,
         activityType: activity,
         distanceMiles: finalMiles,
+        steps: finalSteps,
         activeCalories: finalCal.active,
         totalCalories: finalCal.total,
         altitudeFeet: finalAlt,
@@ -348,6 +358,12 @@ export function OutdoorRunTracker({
               <p className="text-xs text-[#D1D1D6]">Calorías en total</p>
               <p className="font-mono-nums text-xl font-bold text-[#FA114F]">
                 {calories.total} CAL
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-[#D1D1D6]">Pasos en vivo</p>
+              <p className="font-mono-nums text-xl font-bold text-[#74D834]">
+                {liveSteps.toLocaleString('es-ES')}
               </p>
             </div>
             <div>

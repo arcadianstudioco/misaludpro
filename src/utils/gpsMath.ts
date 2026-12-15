@@ -1,4 +1,4 @@
-import { GpsRoutePoint, OutdoorActivityType } from '../types/health';
+import { GpsRoutePoint, OutdoorActivityType, WorkoutSessionLog } from '../types/health';
 
 const EARTH_RADIUS_M = 6371000;
 
@@ -132,4 +132,61 @@ export function getSegmentColorBySpeed(
   if (ratio < 0.35) return '#5CE626';
   if (ratio < 0.72) return '#FFD60A';
   return '#FF453A';
+}
+
+/**
+ * Calcula pasos reales al caminar o correr estilo Apple Fitness:
+ * - Diferencia longitud de zancada según actividad (caminar vs. correr),
+ *   estatura del usuario y velocidad media (ritmo).
+ * - Si no hay distancia recorrida (0 m), devuelve 0 pasos.
+ */
+export function estimateStepsForOutdoor(
+  activity: OutdoorActivityType,
+  distanceMeters: number,
+  durationSec: number,
+  heightCm = 172
+): number {
+  if (!Number.isFinite(distanceMeters) || distanceMeters <= 0) return 0;
+
+  const heightM = Math.max(1.4, Math.min(2.2, (heightCm || 172) / 100));
+  const speedMps = durationSec > 0 ? distanceMeters / durationSec : 0;
+
+  let strideMeters: number;
+  if (activity === 'Carrera al aire libre') {
+    // Zancada al correr (~0.65 * estatura), ajustada por velocidad real (trote vs carrera)
+    const baseRunStride = heightM * 0.65;
+    const speedFactor =
+      speedMps > 0 ? Math.max(0.85, Math.min(1.25, speedMps / 2.8)) : 1;
+    strideMeters = baseRunStride * speedFactor;
+  } else {
+    // Zancada al caminar (~0.414 * estatura), ajustada suavemente por ritmo
+    const baseWalkStride = heightM * 0.414;
+    const speedFactor =
+      speedMps > 0 ? Math.max(0.9, Math.min(1.12, speedMps / 1.4)) : 1;
+    strideMeters = baseWalkStride * speedFactor;
+  }
+
+  return Math.max(1, Math.round(distanceMeters / strideMeters));
+}
+
+export function estimateStepsFromSessions(
+  sessions: WorkoutSessionLog[],
+  heightCm = 172
+): number {
+  return sessions.reduce((acc, s) => {
+    if (typeof s.steps === 'number' && s.steps >= 0) {
+      return acc + Math.round(s.steps);
+    }
+    const miles = Number(s.distanceMiles) || 0;
+    if (miles > 0) {
+      const meters = miles * 1609.344;
+      const label = `${s.activityType || ''} ${s.routineTitle || ''} ${s.routineId || ''}`.toLowerCase();
+      const activity: OutdoorActivityType =
+        label.includes('correr') || label.includes('carrera') || label.includes('run')
+          ? 'Carrera al aire libre'
+          : 'Caminata al aire libre';
+      return acc + estimateStepsForOutdoor(activity, meters, Number(s.durationSec) || 0, heightCm);
+    }
+    return acc;
+  }, 0);
 }

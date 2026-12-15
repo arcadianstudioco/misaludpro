@@ -36,6 +36,7 @@ interface RoutinesViewProps {
   routines: WorkoutRoutine[];
   sessions: WorkoutSessionLog[];
   userWeightKg: number;
+  userHeightCm?: number;
   autoLaunchOutdoor?: OutdoorActivityType | null;
   onClearAutoLaunch?: () => void;
   onCompleteSession: (
@@ -55,6 +56,7 @@ export function RoutinesView({
   routines,
   sessions,
   userWeightKg,
+  userHeightCm,
   autoLaunchOutdoor,
   onClearAutoLaunch,
   onCompleteSession,
@@ -744,6 +746,7 @@ export function RoutinesView({
       {outdoorActivity && (
         <OutdoorRunTracker
           userWeightKg={userWeightKg}
+          userHeightCm={userHeightCm}
           initialActivity={outdoorActivity}
           onClose={() => setOutdoorActivity(null)}
           onSaveSession={onCompleteSession}
